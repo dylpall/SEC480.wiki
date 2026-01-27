@@ -55,7 +55,7 @@
 - Opened browser and navigated to ESXi host IP (https://[host-ip])
 - Logged in with root credentials
 - Verified ESXi web interface loaded properly
-<img width="2556" height="702" alt="image" src="https://github.com/user-attachments/assets/39e051f2-fdbc-4fff-8c0a-2f5e3b5d1769" />
+<img width="2535" height="706" alt="Screenshot 2026-01-27 171318" src="https://github.com/user-attachments/assets/b34865d2-bd4e-4f73-8805-0f4aa9b597f4" />
 
 ### 8. IPMI Interface Management (Optional)
 - Evaluated IPMI connection necessity
