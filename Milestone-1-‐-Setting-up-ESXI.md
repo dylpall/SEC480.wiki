@@ -40,6 +40,9 @@
   - DNS Servers: champlain.dns / cyber.local.dns
 - Applied network settings and restarted management network
 - **Note:** DHCP may or may not assign initially, but static required
+<img width="764" height="172" alt="image" src="https://github.com/user-attachments/assets/90fb85c0-d077-4ea1-bbb1-01f95abcd17d" />
+
+<img width="230" height="226" alt="image" src="https://github.com/user-attachments/assets/33e21a8c-a9c8-4156-8d63-de45ecf5808e" />
 
 ### 6. Verified Network Connectivity
 - Tested management interface accessibility
@@ -68,6 +71,7 @@
   - Recreated fresh datastore from scratch
 - Formatted and mounted new datastore(s)
 - Verified all datastores visible and accessible
+<img width="548" height="199" alt="image" src="https://github.com/user-attachments/assets/f26f1dd8-ca8f-417e-9b75-3c262ea14e0c" />
 
 ## Virtual Networking Setup
 
@@ -77,6 +81,7 @@
 - Configured port group for WAN connectivity
 - Referenced "ISOs & Networking" demo (using X: drive instead of class webserver)
 - Verified virtual network configuration
+<img width="695" height="487" alt="image" src="https://github.com/user-attachments/assets/dc65dcd0-ae71-4274-9283-2d40dca85afa" />
 
 ## Virtual Machine Deployments
 
@@ -99,6 +104,8 @@
   - **IP Address:** 10.0.17.100
   - **Administrative user:** (created named user account)
 - Applied any necessary system configurations
+<img width="651" height="184" alt="image" src="https://github.com/user-attachments/assets/aa61adc5-ca0d-40e0-b9cf-75e777d050fc" />
+<img width="585" height="502" alt="image" src="https://github.com/user-attachments/assets/ae6fb195-c73a-4dd9-ac0f-0a758359652d" />
 
 ## Testing & Verification
 
@@ -117,13 +124,12 @@
 
 ## Documentation
 
-### 15. Created Tech Journal Entries
+### Created Tech Journal Entries
 - Documented all configuration steps with commands/screenshots
-- Maintained chronological diary of daily accomplishments
 - Linked configuration files and references
 - Prepared structured walkthrough for video demonstration
 
-### 16. Recorded Proof Video
+### Recorded Proof Video
 - Demonstrated tracepath from xubuntu-wan to champlain.edu (4 hops)
 - Showed IP configuration (10.0.17.100)
 - Displayed named administrative user
