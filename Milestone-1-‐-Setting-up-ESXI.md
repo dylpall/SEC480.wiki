@@ -87,14 +87,12 @@
 ## Virtual Machine Deployments
 
 ### 11. Deployed 480-fw (Gateway/Firewall)
-- Uploaded ISO to datastore (if needed)
+- Uploaded ISO to datastore
 - Created new virtual machine for 480-fw
 - Configured VM settings:
   - Assigned appropriate network interfaces (WAN + LAN)
   - Allocated CPU/RAM/storage resources
-- Installed firewall OS (likely pfSense/OPNsense)
 - Configured as cyber.local gateway system
-- Referenced "480-fw" demo for configuration details
 <img width="646" height="217" alt="image" src="https://github.com/user-attachments/assets/842138e9-fe56-4328-b87c-150065512a11" />
 
 ### 12. Deployed xubuntu-wan VM
@@ -104,15 +102,14 @@
 - Configured VM settings:
   - **Hostname:** xubuntu-wan
   - **IP Address:** 10.0.17.100
-  - **Administrative user:** (created named user account)
-- Applied any necessary system configurations
+  - **Administrative user**
 <img width="651" height="184" alt="image" src="https://github.com/user-attachments/assets/aa61adc5-ca0d-40e0-b9cf-75e777d050fc" />
 <img width="585" height="502" alt="image" src="https://github.com/user-attachments/assets/ae6fb195-c73a-4dd9-ac0f-0a758359652d" />
 
 ## Testing & Verification
 
 ### 13. Connectivity Testing from xubuntu-wan
-- Logged into xubuntu-wan VM
+- Logged into xubuntu-wan VM under administrator account
 - Ran `tracepath champlain.edu` - verified 4 hops
 - Printed IP address configuration: `ip addr show`
 - Tested web connectivity: `curl champlain.edu` or browsed to site
