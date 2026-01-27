@@ -95,6 +95,7 @@
 - Installed firewall OS (likely pfSense/OPNsense)
 - Configured as cyber.local gateway system
 - Referenced "480-fw" demo for configuration details
+<img width="638" height="153" alt="image" src="https://github.com/user-attachments/assets/8f8ba342-9bc7-4cb6-9e92-36163697de83" />
 
 ### 12. Deployed xubuntu-wan VM
 - Created new virtual machine for xubuntu-wan
