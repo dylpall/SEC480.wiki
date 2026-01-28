@@ -113,46 +113,20 @@ I already installed it but normally the box would be clickable.
 
 ## Part 2: Active Directory Domain Controller Configuration
 
-### Pre-Configuration Notes
-- **All configuration done remotely via SSH from xubuntu-wan**
-- **All commands documented in tech journal**
-- **No GUI/RDP used initially** (only PowerShell)
-
+Before you SSH, you have to first logon to the windows VM and setup IP, hostname, DNS, etc.  
+AFTERWARDS you can SSH easily.
 ### 11. Initial System Configuration
 **From xubuntu-wan, SSH into Windows Server:**
 ```bash
-ssh administrator@
+ssh deployer@10.0.7.4
 ```
 
-**Set Administrator Password:**
-```powershell
-# Set secure administrator password
-net user administrator 
-```
-
-**Changed Network Configuration:**
-```powershell
-# List network adapters
-Get-NetAdapter
-
-# Assign static IP configuration
-New-NetIPAddress -InterfaceAlias "Ethernet0" -IPAddress 10.0.17.4 -PrefixLength 24 -DefaultGateway 10.0.17.2
-
-# Set DNS to vyos firewall initially
-Set-DnsClientServerAddress -InterfaceAlias "Ethernet0" -ServerAddresses 10.0.17.2
-```
-
-**Renamed Computer to dc1:**
-```powershell
-# Rename computer before installing AD
-Rename-Computer -NewName dc1 -Restart
-```
 
 **Moved VM to 480-WAN Network:**
 - Shut down VM temporarily
 - Changed network adapter from VMNet to 480-WAN in ESXi
 - Powered on VM
-- Reconnected via SSH: `ssh administrator@10.0.17.4`
+- Reconnected via SSH: `ssh deployer@10.0.17.4`
 
 ### 12. Installed Active Directory Domain Services (ADDS)
 ```powershell
