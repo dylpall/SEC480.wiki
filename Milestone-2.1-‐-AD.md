@@ -71,6 +71,9 @@ This milestone builds on Milestone 1 by deploying a Windows Server 2019 Domain C
   - Ran VMware Tools installer
   - Selected **Typical** installation
   - Completed installation and rebooted
+<img width="436" height="203" alt="image" src="https://github.com/user-attachments/assets/251a148e-45eb-4473-9376-5f9d0bee5892" />
+
+I already installed it but normally the box would be clickable.
 
 ### 8. Downloaded and Ran Sysprep Script
 - After final reboot with all updates and VMware Tools installed
