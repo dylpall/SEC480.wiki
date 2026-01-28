@@ -49,6 +49,8 @@ This milestone builds on Milestone 1 by deploying a Windows Server 2019 Domain C
   - **Option 6:** Selected "Install All Updates"
     - Required active internet connection
     - If no connection: showed "no applicable updates"
+<img width="725" height="591" alt="image" src="https://github.com/user-attachments/assets/0da88c0f-9a7f-407c-9b97-d44249fb64d7" />
+<img width="436" height="253" alt="image" src="https://github.com/user-attachments/assets/0e00a46e-faf4-4cc0-8029-f8c2bf53fa02" />
 
 ### 6. Installed All Windows Updates (CRITICAL STEP)
 - Initiated update installation from sconfig
