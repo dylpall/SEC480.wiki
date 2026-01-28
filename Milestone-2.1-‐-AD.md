@@ -50,6 +50,7 @@ This milestone builds on Milestone 1 by deploying a Windows Server 2019 Domain C
     - Required active internet connection
     - If no connection: showed "no applicable updates"
 <img width="725" height="591" alt="image" src="https://github.com/user-attachments/assets/0da88c0f-9a7f-407c-9b97-d44249fb64d7" />
+
 <img width="436" height="253" alt="image" src="https://github.com/user-attachments/assets/0e00a46e-faf4-4cc0-8029-f8c2bf53fa02" />
 
 ### 6. Installed All Windows Updates (CRITICAL STEP)
@@ -58,9 +59,7 @@ This milestone builds on Milestone 1 by deploying a Windows Server 2019 Domain C
   - After each reboot, re-entered sconfig
   - Searched for additional updates (Option 6)
   - Installed all available updates
-  - Repeated until "No updates available" message appeared
-- **Total time:** Approximately 1 hour
-- **Note:** Used this time for coffee break and tech journal documentation
+  - **Repeat until "No updates available" message appeared**
 
 ### 7. Installed VMware Tools
 - Right-clicked VM in ESXi host console
