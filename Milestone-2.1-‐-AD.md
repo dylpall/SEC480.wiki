@@ -38,6 +38,7 @@ This milestone builds on Milestone 1 by deploying a Windows Server 2019 Domain C
   - Pressed `CTRL+SHIFT+F3` to enter Audit Mode
   - System automatically logged into built-in Administrator account
   - **System Preparation Tool dialog appeared - LEFT IT OPEN, DID NOT INTERACT**
+<img width="344" height="266" alt="image" src="https://github.com/user-attachments/assets/539fc167-6683-49e6-ba61-f018577424f9" />
 
 ### 5. Configured Basic Settings via sconfig
 - Opened PowerShell as Administrator
