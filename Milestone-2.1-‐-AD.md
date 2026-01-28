@@ -60,6 +60,7 @@ This milestone builds on Milestone 1 by deploying a Windows Server 2019 Domain C
   - Searched for additional updates (Option 6)
   - Installed all available updates
   - **Repeat until "No updates available" message appeared**
+<img width="521" height="272" alt="image" src="https://github.com/user-attachments/assets/b1b25569-5f50-41cd-8451-98a0bd14ac46" />
 
 ### 7. Installed VMware Tools
 - Right-clicked VM in ESXi host console
