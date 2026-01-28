@@ -75,6 +75,8 @@ This milestone builds on Milestone 1 by deploying a Windows Server 2019 Domain C
 
 I already installed it but normally the box would be clickable.
 
+<img width="503" height="397" alt="image" src="https://github.com/user-attachments/assets/4160a204-65bb-4937-afb3-021c9bdd5f69" />
+
 ### 8. Downloaded and Ran Sysprep Script
 - After final reboot with all updates and VMware Tools installed
 - Downloaded custom sysprep script:
