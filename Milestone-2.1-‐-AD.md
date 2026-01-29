@@ -337,11 +337,6 @@ Get-DhcpServerv4Statistics
    Get-Service NTDS, DNS, Netlogon, DHCPServer
 ```
 
-2. **Documentation Review:**
-   - Quick walkthrough of tech journal entries
-   - Highlight key commands used
-   - Show chronological diary of work completed
-
 ---
 
 ### Network Configuration Summary
