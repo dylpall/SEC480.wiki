@@ -337,19 +337,12 @@ Get-DhcpServerv4Statistics
    Get-Service NTDS, DNS, Netlogon, DHCPServer
 ```
 
-2. **Documentation Review (Less than 5 minutes):**
+2. **Documentation Review:**
    - Quick walkthrough of tech journal entries
    - Highlight key commands used
    - Show chronological diary of work completed
 
 ---
-
-## Critical Reminders
-
-### Baseline Snapshot
-- **NEVER delete the "Base" snapshot** - needed for future labs
-- This clean image will be used for deployment/provisioning exercises
-- Can continue using current VM for DC1, but keep snapshot safe
 
 ### Network Configuration Summary
 - **Hostname:** dc1
@@ -427,13 +420,3 @@ Get-ADReplicationPartnerMetadata -Target dc1.yourname.local
 Get-EventLog -LogName "Directory Service" -Newest 20 -EntryType Error
 Get-EventLog -LogName "DNS Server" -Newest 20 -EntryType Error
 ```
-
----
-
-## Grading Criteria
-- Comprehensive documentation of all PowerShell commands used
-- Professional tech journal with chronological diary entries
-- Video demonstration showing all AD services working
-- Clean baseline snapshot created and preserved
-- All DNS, DHCP, and AD services properly configured
-- Domain administrator account created and functional
