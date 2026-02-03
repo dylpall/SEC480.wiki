@@ -23,35 +23,8 @@ This milestone builds on Milestones 1 and 2.1 by deploying VMware vCenter Server
 - Verified ISO file integrity and size
 - **Note:** Using vSphere/vCenter 8.0 (video demos may reference older versions)
 
-### 2. Configured DNS Records for vCenter and ESXi
 
-**From xubuntu-wan, SSH to dc1:**
-```bash
-ssh administrator@10.0.17.4
-```
-
-**Created DNS A Records (if not already done):**
-```powershell
-# Add vcenter A record
-Add-DnsServerResourceRecordA -Name "vcenter" -ZoneName "yourname.local" -IPv4Address 10.0.17.3
-
-# Add ESXi host A record (super-jgmtX)
-Add-DnsServerResourceRecordA -Name "super-jgmtX" -ZoneName "yourname.local" -IPv4Address 192.168.3.X
-
-# Verify DNS records
-Get-DnsServerResourceRecord -ZoneName "yourname.local" -RRType A
-```
-
-**Created DNS PTR Records:**
-```powershell
-# Add vcenter PTR record
-Add-DnsServerResourceRecordPtr -Name "3" -ZoneName "17.0.10.in-addr.arpa" -PtrDomainName "vcenter.yourname.local"
-
-# Add ESXi PTR record
-Add-DnsServerResourceRecordPtr -Name "X" -ZoneName "3.168.192.in-addr.arpa" -PtrDomainName "super-jgmtX.yourname.local"
-```
-
-### 3. Configured xubuntu-wan DNS Settings
+### 2. Configured xubuntu-wan DNS Settings
 
 **Modified network configuration to use domain controller as DNS:**
 ```bash
@@ -91,7 +64,7 @@ nslookup vcenter.yourname.local
 nslookup super-jgmtX.yourname.local
 ```
 
-### 4. Added ESXi Host to /etc/hosts (Temporary Workaround)
+### 3. Added ESXi Host to /etc/hosts (Temporary Workaround)
 
 **If DNS not immediately working, added temporary host entry:**
 ```bash
@@ -110,7 +83,7 @@ ping vcenter.yourname.local
 ping super-jgmtX.yourname.local
 ```
 
-### 5. Synchronized Time Settings on ESXi Host
+### 4. Synchronized Time Settings on ESXi Host
 
 **Logged into ESXi web interface:**
 - Navigated to: `https://192.168.3.X` (ESXi host IP)
@@ -145,7 +118,7 @@ date
 
 ## Part 2: vCenter Server Appliance Installation
 
-### 6. Mounted VCSA ISO on xubuntu-wan
+### 5. Mounted VCSA ISO on xubuntu-wan
 
 **From xubuntu-wan:**
 ```bash
@@ -163,7 +136,7 @@ ls /mnt/vcsa
 - Attached VCSA ISO to xubuntu-wan virtual CD/DVD drive in ESXi
 - ISO automatically mounted to `/media/user/VMware VCSA/`
 
-### 7. Navigated to VCSA Installer
+### 6. Navigated to VCSA Installer
 ```bash
 # Navigate to Linux 64-bit installer directory
 cd /media/user/VMware\ VCSA/vcsa-ui-installer/lin64
@@ -175,7 +148,7 @@ ls -la
 ./installer
 ```
 
-### 8. Stage 1: Deploy vCenter Server Appliance
+### 7. Stage 1: Deploy vCenter Server Appliance
 
 **Installer GUI launched - Stage 1 Configuration:**
 
@@ -233,9 +206,8 @@ ls -la
 - Clicked **Finish**
 - **Stage 1 deployment started** (10-20 minutes)
   - Progress bar appeared
-  - ☕ Coffee break time
 
-### 9. Stage 2: Set Up vCenter Server
+### 8. Stage 2: Set Up vCenter Server
 
 **After Stage 1 completed, Stage 2 automatically launched:**
 
@@ -263,9 +235,8 @@ ls -la
 - Clicked **Finish**
 - **Stage 2 setup started** (10-20 minutes)
   - Progress bar appeared
-  - ☕ Second coffee break
 
-### 10. Post-Installation Verification
+### 9. Post-Installation Verification
 
 **After Stage 2 completed:**
 - Installer displayed completion message
@@ -284,7 +255,7 @@ ls -la
 
 ## Part 3: Initial vCenter Access and Configuration
 
-### 11. Logged into vSphere Client
+### 10. Logged into vSphere Client
 
 **From xubuntu-wan web browser:**
 ```
@@ -299,7 +270,7 @@ https://vcenter.yourname.local/ui
 - vSphere Client interface loaded
 - No initial errors in UI
 
-### 12. Created Datacenter
+### 11. Created Datacenter
 
 **In vSphere Client:**
 - Right-clicked on vCenter server name in inventory
@@ -308,7 +279,7 @@ https://vcenter.yourname.local/ui
 - Clicked **OK**
 - Verified datacenter appeared in inventory tree
 
-### 13. Added ESXi Host to Datacenter
+### 12. Added ESXi Host to Datacenter
 
 **Right-clicked on newly created datacenter:**
 - Selected **Add Host**
@@ -348,7 +319,7 @@ https://vcenter.yourname.local/ui
 - Reviewed summary
 - Clicked **Finish**
 
-### 14. Verified Host Addition
+### 13. Verified Host Addition
 
 **Confirmed in vSphere Client:**
 - ESXi host appeared under `480-yourname` datacenter
@@ -489,80 +460,3 @@ chmod +x /media/user/VMware\ VCSA/vcsa-ui-installer/lin64/installer
 - Check 480-WAN virtual switch configuration
 - Ensure firewall allows traffic between VCSA and ESXi management network
 
-### Verification Commands
-
-**From xubuntu-wan:**
-```bash
-# Verify vCenter web interface accessible
-curl -k https://vcenter.yourname.local
-
-# Check vCenter appliance management interface
-curl -k https://vcenter.yourname.local:5480
-
-# Test DNS resolution
-dig vcenter.yourname.local
-dig -x 10.0.17.3
-
-# Verify network connectivity
-traceroute vcenter.yourname.local
-```
-
-**From vSphere Client:**
-- Check datacenter appears in inventory
-- Verify ESXi host shows "Connected" status
-- Confirm all VMs visible under host
-- Review any alarms or warnings in Summary tab
-
----
-
-## Deliverable Video Requirements
-
-### Video Must Demonstrate:
-1. **VCSA VM Running in ESXi:**
-   - Show ESXi web interface
-   - Display VCSA VM in inventory
-   - Verify VM is powered on
-   - Show VM resource allocation
-
-2. **vSphere Client Access:**
-   - Login to vCenter at `https://vcenter.yourname.local/ui`
-   - Show datacenter `480-yourname` created
-   - Display ESXi host added to datacenter
-   - Show host status as "Connected"
-   - Verify all VMs visible
-
-3. **DNS Resolution:**
-   - Demonstrate `nslookup vcenter.yourname.local` resolves correctly
-   - Show forward and reverse DNS working
-
-4. **Tech Journal Walkthrough (Quick review):**
-   - Highlight key configuration steps documented
-   - Show chronological diary entries
-   - Display any commands or scripts used
-
-### Video Submission Options:
-- Upload directly to course submission portal
-- Host on Google Drive and provide link
-- Host on GitHub and provide link
-
----
-
-## Grading Criteria
-
-### Requirements for Completion:
-- ✅ VCSA 8.0 successfully installed and running
-- ✅ Datacenter `480-yourname` created in vCenter
-- ✅ ESXi host added to datacenter with "Connected" status
-- ✅ DNS records properly configured for vCenter
-- ✅ Time synchronization configured between ESXi and NTP
-- ✅ Video demonstration showing all components working
-- ✅ Comprehensive tech journal documentation
-- ✅ Professional and organized documentation with chronological diary
-
-### Documentation Must Include:
-- Detailed installation steps with screenshots
-- All configuration settings used
-- DNS configuration commands
-- Troubleshooting steps taken (if any)
-- Passwords documented in secure location (not in public journal)
-- Chronological diary of daily work completed
