@@ -67,62 +67,7 @@ vmware -v
 
 ---
 
-### 4. Staged and Installed Updates
-
-**In Update section of VAMI:**
-
-#### Checked for Available Updates
-- Clicked **Check Updates** button
-- System queried VMware repository
-- Available updates displayed with version numbers and descriptions
-
-#### Staged the Update
-- Reviewed available updates
-- Selected latest 8.X update
-- Clicked **Stage** button
-- **Staging process began** (downloads update files)
-  - Progress bar displayed
-  - Time: ~5-10 minutes depending on update size
-
-#### Installed the Update
-- After staging completed, **Install** button became available
-- Clicked **Install** button
-- Read and accepted update confirmation
-- **Update installation began** (~10-20 minutes)
-  - Progress indicators shown
-  - Services restarted automatically
-  - ☕ Coffee break time
-
-**Update process stages:**
-```
-1. Pre-update health check
-2. Stopping vCenter services
-3. Installing update packages
-4. Post-update configuration
-5. Restarting vCenter services
-```
-
----
-
-### 5. Verified Update Completion
-
-**After update finished:**
-- VAMI showed "Update successful" message
-- System automatically restarted vCenter services
-
-**Checked new version:**
-- Navigated to **Summary** page in VAMI
-- Verified new version displayed: vCenter 8.0.X (updated build number)
-
-**Expected temporary issue:**
-- When accessing vSphere Client immediately after update
-- May see **"No healthy upstream"** error for a few minutes
-- **Solution:** Wait 2-5 minutes for all services to fully start
-- Refresh browser and try again
-
----
-
-### 6. Verified vSphere Client Access Post-Update
+### 4. Verified vSphere Client Access Post-Update
 
 **From xubuntu-wan web browser:**
 ```
@@ -143,7 +88,7 @@ https://vcenter.yourname.local/ui
 
 ## Part 2: Time Synchronization Verification
 
-### 7. Verified Time Sync on vCenter
+### 5. Verified Time Sync on vCenter
 
 **What you're doing:** Ensuring vCenter and Active Directory have synchronized time (critical for SSO)
 
@@ -165,7 +110,7 @@ https://vcenter.yourname.local/ui
 
 ---
 
-### 8. Verified Time Sync on Active Directory
+### 6. Verified Time Sync on Active Directory
 
 **From xubuntu-wan, SSH to dc1:**
 ```bash
@@ -211,7 +156,7 @@ Get-Date
 
 ## Part 3: SSO (Single Sign-On) Integration
 
-### 9. Accessed SSO Configuration in vSphere Client
+### 7. Accessed SSO Configuration in vSphere Client
 
 **Logged into vSphere Client:**
 ```
@@ -226,7 +171,7 @@ https://vcenter.yourname.local/ui
 
 ---
 
-### 10. Added Active Directory Identity Source
+### 8. Added Active Directory Identity Source
 
 **In Configuration page:**
 
@@ -262,7 +207,7 @@ https://vcenter.yourname.local/ui
 
 ---
 
-### 11. Set Active Directory as Default Identity Source
+### 9. Set Active Directory as Default Identity Source
 
 **In Configuration page:**
 
@@ -279,7 +224,7 @@ https://vcenter.yourname.local/ui
 
 ---
 
-### 12. Rebooted vCenter Server
+### 10. Rebooted vCenter Server
 
 **What you're doing:** Restarting vCenter to fully apply identity source changes
 
@@ -297,7 +242,7 @@ https://vcenter.yourname.local/ui
 
 ---
 
-### 13. Verified Identity Source Added Successfully
+### 11. Verified Identity Source Added Successfully
 
 **After reboot, logged into vSphere Client:**
 ```
@@ -313,7 +258,7 @@ https://vcenter.yourname.local/ui
 
 ---
 
-### 14. Added Domain Admins to vCenter Administrators Group
+### 12. Added Domain Admins to vCenter Administrators Group
 
 **What you're doing:** Granting your AD Domain Admins group full vCenter administrative privileges
 
@@ -356,7 +301,7 @@ https://vcenter.yourname.local/ui
 
 ---
 
-### 15. Tested SSO Login with Domain Admin Account
+### 13. Tested SSO Login with Domain Admin Account
 
 **Logged out of vSphere Client:**
 - Clicked username in top-right corner
@@ -621,20 +566,3 @@ Menu → Administration → Access Control → Global Permissions
 - vCenter version 8.0.X (updated)
 - Build number visible
 - Current date/time for timestamp
-
-#### 5. Tech Journal Walkthrough (Quick Review)
-**Walk through documented steps:**
-- Update process commands/screenshots
-- SSO configuration steps
-- Time synchronization verification
-- Troubleshooting steps taken (if any)
-- Lessons learned
-
-### Video Requirements:
-- Clear screen capture (1080p preferred)
-- Audio narration explaining each step (optional but helpful)
-- Length: 3-5 minutes
-- Format: MP4, AVI, or link to YouTube/Google Drive
-- Ensure all required elements visible
-
----
