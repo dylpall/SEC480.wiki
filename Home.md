@@ -5,3 +5,5 @@ Welcome to the SEC480 wiki!
 # [Milestone 1 - Setting up ESXi](https://github.com/dylpall/SEC480/wiki/Milestone-1-%E2%80%90-Setting-up-ESXI)
 
 # [Milestone 2.1 - AD](https://github.com/dylpall/SEC480/wiki/Milestone-2.1-%E2%80%90-AD)
+
+# [Milestone 2.2 - vCenter](https://github.com/dylpall/SEC480/wiki/Milestone-2.2-%E2%80%90-vCenter)
