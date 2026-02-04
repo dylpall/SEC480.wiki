@@ -533,6 +533,7 @@ ssh administrator@dc1.yourname.local "Get-Date"
 **Show login screen:**
 - Username field showing: `yourname-adm@yourname.local`
 - Domain dropdown showing: `yourname.local`
+<img width="327" height="110" alt="image" src="https://github.com/user-attachments/assets/924042ec-a983-4be5-96fe-a218c79478a4" />
 
 **Show logged-in interface:**
 - Top-right corner displays: `yourname-adm@yourname.local`
