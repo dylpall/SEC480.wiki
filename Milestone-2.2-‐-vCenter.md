@@ -27,7 +27,7 @@ This milestone builds on Milestones 1 and 2.1 by deploying VMware vCenter Server
 ### 2. Configured xubuntu-wan DNS Settings
 
 **Modified network configuration to use domain controller as DNS:**
-```bash
+```
 # Edit netplan configuration
 sudo nano /etc/netplan/00-installer-config.yaml
 ```
@@ -49,12 +49,12 @@ network:
 ```
 
 **Applied network configuration:**
-```bash
+```
 sudo netplan apply
 ```
 
 **Verified DNS resolution:**
-```bash
+```
 # Test DNS resolution for vcenter
 nslookup vcenter.yourname.local
 
@@ -67,7 +67,7 @@ nslookup super-jgmtX.yourname.local
 ### 3. Added ESXi Host to /etc/hosts (Temporary Workaround)
 
 **If DNS not immediately working, added temporary host entry:**
-```bash
+```
 sudo nano /etc/hosts
 ```
 
@@ -78,7 +78,7 @@ sudo nano /etc/hosts
 ```
 
 **Verified connectivity:**
-```bash
+```
 ping vcenter.yourname.local
 ping super-jgmtX.yourname.local
 ```
@@ -106,7 +106,7 @@ ping super-jgmtX.yourname.local
 - Verified **Policy:** "Start and stop with host"
 
 **Verified time synchronization:**
-```bash
+```
 # From xubuntu-wan, check ESXi time
 ssh root@192.168.3.X date
 
@@ -120,24 +120,12 @@ date
 
 ### 5. Mounted VCSA ISO on xubuntu-wan
 
-**From xubuntu-wan:**
-```bash
-# Create mount point
-sudo mkdir -p /mnt/vcsa
-
-# Mount VCSA ISO (assuming ISO copied to xubuntu-wan or accessible via datastore)
-sudo mount -o loop /path/to/VMware-VCSA-all-8.0.x-xxxxx.iso /mnt/vcsa
-
-# Verify mount
-ls /mnt/vcsa
-```
-
-**Alternative method - Mount from ESXi datastore:**
+**Mount from ESXi datastore:**
 - Attached VCSA ISO to xubuntu-wan virtual CD/DVD drive in ESXi
 - ISO automatically mounted to `/media/user/VMware VCSA/`
 
 ### 6. Navigated to VCSA Installer
-```bash
+```
 # Navigate to Linux 64-bit installer directory
 cd /media/user/VMware\ VCSA/vcsa-ui-installer/lin64
 
@@ -147,6 +135,7 @@ ls -la
 # Launch installer
 ./installer
 ```
+**If installer is giving an error you have to run `--no-sandbox` at the end.**
 
 ### 7. Stage 1: Deploy vCenter Server Appliance
 
@@ -165,7 +154,7 @@ ls -la
 - Clicked **Next**
 
 #### vCenter Server Deployment Target
-- **ESXi host or vCenter Server name:** `192.168.3.X` or `super-jgmtX.yourname.local`
+- **ESXi host:** `192.168.3.X`
 - **HTTPS port:** `443`
 - **User name:** `root`
 - **Password:** [ESXi root password]
@@ -195,7 +184,7 @@ ls -la
 - **IP assignment:** `Static`
 - **FQDN:** `vcenter.yourname.local`
 - **IP address:** `10.0.17.3`
-- **Subnet mask:** `255.255.255.0` (or `/24`)
+- **Subnet mask:** `24`
 - **Default gateway:** `10.0.17.2`
 - **DNS servers:** `10.0.17.4`
 - **HTTP proxy:** [Left blank]
@@ -204,8 +193,7 @@ ls -la
 #### Ready to Complete Stage 1
 - Reviewed all settings
 - Clicked **Finish**
-- **Stage 1 deployment started** (10-20 minutes)
-  - Progress bar appeared
+- **Stage 1 deployment started** (should take about 10-15 minutes)
 
 ### 8. Stage 2: Set Up vCenter Server
 
@@ -215,26 +203,19 @@ ls -la
 - Clicked **Next**
 
 #### vCenter Server Configuration
-- **Time synchronization mode:** `Synchronize time with the ESXi host`
-- **SSH access:** `Enabled` (useful for troubleshooting)
+- **Time synchronization mode:** `Synchronize time with the ntp: ntp.pool.org`
+- **SSH access:** Skipped for now.
 - Clicked **Next**
 
-#### SSO Configuration (Single Sign-On)
-- **Create new SSO domain:** Selected
-- **Domain name:** `vsphere.local` (default)
-- **SSO password:** [Same as root password - DOCUMENTED AND SAVED]
-  - **Username will be:** `administrator@vsphere.local`
-- Clicked **Next**
+#### SSO Configuration
+**Skipped**
 
-#### Configure CEIP (Customer Experience Improvement Program)
-- **Join CEIP:** Unchecked (optional)
-- Clicked **Next**
+- **Join CEIP:** Unchecked
 
 #### Ready to Complete Stage 2
 - Reviewed settings summary
 - Clicked **Finish**
 - **Stage 2 setup started** (10-20 minutes)
-  - Progress bar appeared
 
 ### 9. Post-Installation Verification
 
@@ -259,25 +240,24 @@ ls -la
 
 **From xubuntu-wan web browser:**
 ```
-https://vcenter.yourname.local/ui
+https://vcenter.yourname.local
 ```
 
 **Login credentials:**
 - **User name:** `administrator@vsphere.local`
 - **Password:** [SSO password set during installation]
 
-**Verified successful login:**
-- vSphere Client interface loaded
-- No initial errors in UI
+**Verified successful login**
+
+## Optional:
 
 ### 11. Created Datacenter
 
 **In vSphere Client:**
 - Right-clicked on vCenter server name in inventory
 - Selected **New Datacenter**
-- **Datacenter name:** `480-yourname` (e.g., `480-dylan`)
+- **Datacenter name:** `480-yourname`
 - Clicked **OK**
-- Verified datacenter appeared in inventory tree
 
 ### 12. Added ESXi Host to Datacenter
 
@@ -287,7 +267,7 @@ https://vcenter.yourname.local/ui
 **Add Host Wizard:**
 
 #### Name and Location
-- **Host name or IP address:** `super-jgmtX.yourname.local` or `192.168.3.X`
+- **Host name or IP address:** `192.168.3.X`
 - **Port:** `443`
 - Clicked **Next**
 
@@ -351,12 +331,6 @@ https://vcenter.yourname.local/ui
 | **Deployment Size** | Tiny |
 | **Disk Mode** | Thin Provisioned |
 
-### SSO Configuration
-| Parameter | Value |
-|-----------|-------|
-| **SSO Domain** | vsphere.local |
-| **Administrator** | administrator@vsphere.local |
-| **Password** | [Documented - cannot be reset] |
 
 ### Datacenter Configuration
 | Parameter | Value |
@@ -371,15 +345,8 @@ https://vcenter.yourname.local/ui
 ## Important Notes
 
 ### Critical Passwords to Save
-1. **vCenter Root Password:** Used for VCSA appliance management (port 5480)
+1. **vCenter Root Password:** Used for VCSA appliance management
 2. **SSO Administrator Password:** Used for vSphere Client login (administrator@vsphere.local)
-3. **Note:** Instructor cannot reset these passwords - keep them documented
-
-### Installation Timeline
-- **Stage 1 (Deploy VCSA):** 10-20 minutes
-- **Stage 2 (Configure VCSA):** 10-20 minutes
-- **Total installation time:** 20-40 minutes
-- **Recommendation:** Use coffee breaks during progress bars
 
 ### Future Work (Not Completed in This Milestone)
 - SSO integration with Active Directory
@@ -399,7 +366,7 @@ https://vcenter.yourname.local/ui
 ### Common Installation Issues
 
 **Stage 1 Fails with DNS Error:**
-```bash
+```
 # Verify DNS resolution from xubuntu-wan
 nslookup vcenter.yourname.local
 nslookup 10.0.17.3
@@ -413,7 +380,7 @@ Add-DnsServerResourceRecordA -Name "vcenter" -ZoneName "yourname.local" -IPv4Add
 ```
 
 **Cannot Connect to ESXi Host During Installation:**
-```bash
+```
 # Verify ESXi host reachable
 ping 192.168.3.X
 
@@ -425,7 +392,7 @@ curl -k https://192.168.3.X
 ```
 
 **Time Synchronization Issues:**
-```bash
+```
 # Check ESXi NTP status via SSH
 ssh root@192.168.3.X
 esxcli system ntp get
@@ -443,7 +410,7 @@ date
 - Always verify "Enable Thin Disk Mode" is checked
 
 **Installer Won't Launch:**
-```bash
+```
 # Verify ISO mounted correctly
 mount | grep vcsa
 
