@@ -417,40 +417,6 @@ https://vcenter.yourname.local/ui
 
 ---
 
-## Important Notes
-
-### Identity Source Type Options
-
-**Active Directory (Integrated Windows Authentication - IWA):**
-- ✅ Easier to configure
-- ✅ Uses native Windows authentication
-- ⚠️ May be deprecated in future versions (but still supported in 8.0)
-- Configuration: Domain name, domain alias, credentials
-
-**Active Directory over LDAP:**
-- ✅ More flexible and future-proof
-- ⚠️ Requires additional configuration
-- Configuration needs:
-  - Primary LDAP server URL: `ldap://dc1.yourname.local:389`
-  - Base DN for users: `CN=Users,DC=yourname,DC=local`
-  - Base DN for groups: `CN=Users,DC=yourname,DC=local`
-  - Domain name: `yourname.local`
-  - Bind credentials: `CN=yourname-adm,CN=Users,DC=yourname,DC=local`
-
-### Time Synchronization Critical for SSO
-- Kerberos authentication requires time sync within 5 minutes
-- Both vCenter and AD must sync to same NTP source
-- Time skew causes authentication failures
-- Always verify time sync before troubleshooting SSO issues
-
-### Permission Propagation
-- Global permissions apply to all objects in vCenter
-- Domain Admins have full administrative rights
-- Individual users can be added with granular permissions
-- Best practice: Use AD groups rather than individual users
-
----
-
 ## Troubleshooting Notes
 
 ### Update Issues
@@ -599,14 +565,7 @@ ssh administrator@dc1.yourname.local "Get-Date"
 ## Deliverable 1: Update Verification
 
 ### Required Screenshot(s) Must Show:
-1. **vCenter Summary Page (from VAMI):**
-   - Navigate to: `https://vcenter.yourname.local:5480`
-   - Click **Summary** in left navigation
-   - Screenshot should capture:
-     - vCenter version: **8.0.X** (must show updated version)
-     - Build number
-     - Current status: Running
-     - System health: All green/healthy
+<img width="1425" height="606" alt="image" src="https://github.com/user-attachments/assets/e67f2968-55b5-4b01-b180-a3ddccc7312d" />
 
 2. **Alternative - vSphere Client Version:**
    - Navigate to: Menu → Administration → System Configuration → Nodes
