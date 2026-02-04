@@ -1,5 +1,7 @@
 # Milestone 2.2 - vCenter Deployment
 
+[Demo Video](https://drive.google.com/file/d/1zXWoOW3pbcbl5ZQjbpSOMpcFw2UMD4qj/view?usp=sharing)
+
 ## Overview
 This milestone builds on Milestones 1 and 2.1 by deploying VMware vCenter Server Appliance (VCSA) and integrating the ESXi host into centralized management. This provides a unified interface for managing virtualization infrastructure.
 
