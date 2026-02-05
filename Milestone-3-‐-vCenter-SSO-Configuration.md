@@ -1,4 +1,4 @@
-# Milestone 3.5 - vCenter Updates & SSO Integration
+# vCenter Updates & SSO Integration
 
 ## Overview
 This milestone continues from Milestone 2.2 (vCenter deployment) by updating vSphere to the latest version and integrating Single Sign-On (SSO) with Active Directory for centralized authentication.
