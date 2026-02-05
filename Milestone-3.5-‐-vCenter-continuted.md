@@ -510,7 +510,7 @@ ssh administrator@dc1.yourname.local "Get-Date"
 ## Deliverable 1: Update Verification
 
 ### Required Screenshot(s) Must Show:
-<img width="1425" height="606" alt="image" src="https://github.com/user-attachments/assets/e67f2968-55b5-4b01-b180-a3ddccc7312d" />
+<img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/e67f2968-55b5-4b01-b180-a3ddccc7312d" />
 
 2. **Alternative - vSphere Client Version:**
    - Navigate to: Menu → Administration → System Configuration → Nodes
@@ -533,7 +533,7 @@ ssh administrator@dc1.yourname.local "Get-Date"
 **Show login screen:**
 - Username field showing: `yourname-adm@yourname.local`
 - Domain dropdown showing: `yourname.local`
-<img width="327" height="110" alt="image" src="https://github.com/user-attachments/assets/924042ec-a983-4be5-96fe-a218c79478a4" />
+<img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/924042ec-a983-4be5-96fe-a218c79478a4" />
 
 **Show logged-in interface:**
 - Top-right corner displays: `yourname-adm@yourname.local`
