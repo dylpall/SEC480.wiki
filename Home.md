@@ -8,4 +8,4 @@ Welcome to the SEC480 wiki!
 
 # [Milestone 2.2 - vCenter](https://github.com/dylpall/SEC480/wiki/Milestone-2.2-%E2%80%90-vCenter)
 
-# [Milestone 3.5 - vCenter cont.](https://github.com/dylpall/SEC480/wiki/Milestone-3.5-%E2%80%90-vCenter-continuted)
+# [Milestone 3.5 - vCenter cont.](https://github.com/dylpall/SEC480/wiki/Milestone-3-%E2%80%90-vCenter-SSO)
