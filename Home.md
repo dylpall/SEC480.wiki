@@ -9,3 +9,5 @@ Welcome to the SEC480 wiki!
 # [Milestone 2.2 - vCenter](https://github.com/dylpall/SEC480/wiki/Milestone-2.2-%E2%80%90-vCenter)
 
 # [Milestone 3 - vCenter SSO](https://github.com/dylpall/SEC480/wiki/Milestone-3-%E2%80%90-vCenter-SSO)
+
+# [Milestone 4 - PowerCLI and Linked Clones](https://github.com/dylpall/SEC480/wiki/Milestone-4-%E2%80%90-PowerCLI-and-Linked-Clones)
