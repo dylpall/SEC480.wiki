@@ -3,7 +3,7 @@ This milestone introduces PowerCLI (PowerShell for VMware) automation and teache
 
 ---
 
-## Part 1: PowerShell and PowerCLI Installation (Milestone 4.2)
+## Part 1: PowerShell and PowerCLI Installation (4.2)
 
 ### 1. Prepared xubuntu-wan for PowerCLI Installation
 
@@ -206,7 +206,7 @@ Get-Datacenter
 
 ---
 
-### 6. Extracted dc1 Base VM (Windows Server 2019)
+### 6. Extracted dc1 Base VM
 
 **What you're doing:** Creating a clean Windows Server 2019 base VM from dc1's snapshot
 
@@ -407,7 +407,7 @@ $extractionScript | Out-File -FilePath ~/extraction-script.ps1
 
 ---
 
-## Part 3: Creating Ubuntu Server Base VM (Milestone 4.3)
+## Part 3: Creating Ubuntu Server Base VM (4.3)
 
 ### 10. Created New Ubuntu Server Base VM
 
