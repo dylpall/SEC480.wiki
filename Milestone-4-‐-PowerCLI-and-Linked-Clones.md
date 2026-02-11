@@ -411,43 +411,15 @@ $extractionScript | Out-File -FilePath ~/extraction-script.ps1
 
 ### 10. Created New Ubuntu Server Base VM
 
-**What you're doing:** Building a fresh Ubuntu Server base VM from ISO
-
 **Reference:** https://greenmountaincyber.com/docs/topics/vmware/base-vms/ubuntu-server
-
-#### Downloaded Ubuntu Server ISO
-
-**From xubuntu-wan terminal (outside PowerShell):**
-```bash
-# Navigate to a suitable directory
-cd ~/Downloads
-
-# Download Ubuntu Server 22.04 LTS (or latest LTS)
-wget https://releases.ubuntu.com/22.04/ubuntu-22.04.X-live-server-amd64.iso
-
-# Verify download
-ls -lh ubuntu-*.iso
-```
 
 #### Uploaded ISO to vCenter Datastore
 
-**Two methods:**
-
-**Method 1: Using vSphere Client**
+**Using vSphere Client**
 - Logged into vSphere Client (https://vcenter.yourname.local/ui)
 - Navigated to datastore browser
-- Created folder: `ISOs` (if not exists)
-- Uploaded ubuntu-22.04.X-live-server-amd64.iso to ISOs folder
-
-**Method 2: Using PowerCLI**
-```powershell
-# In PowerShell session
-$datastore = Get-Datastore | Select-Object -First 1
-$isoPath = "~/Downloads/ubuntu-22.04.X-live-server-amd64.iso"
-
-# Copy ISO to datastore
-Copy-DatastoreItem -Item $isoPath -Destination "vmstore:\$($datastore.Name)\ISOs\" -Force
-```
+- Folder: `ISOs`
+- Make sure xubuntu ISO is in folder
 
 #### Created VM for Ubuntu Server
 
