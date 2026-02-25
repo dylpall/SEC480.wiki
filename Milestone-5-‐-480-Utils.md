@@ -1,127 +1,26 @@
 # Milestone 5 - 480-utils PowerShell Module
 
-## Overview
-This milestone introduces PowerShell module development for VMware automation. You'll create a reusable PowerShell module (`480-utils.psm1`) that provides functions for VM cloning operations. This module will be built upon throughout the semester and includes proper error handling, user interaction, and configuration management.
-
----
-
-## 📋 Quick Reference
-
-**Platform:** xubuntu-wan (management workstation)  
-**IDE:** Visual Studio Code with PowerShell extension  
-**Version Control:** GitHub  
-**Deliverable:** PowerShell module with VM cloning functions  
-**Time Estimate:** 4-6 hours  
-
----
-
-## 🎯 Objectives
-
-By the end of this milestone, you will:
-1. Install and configure VS Code with PowerShell extension
-2. Configure Git and GitHub integration for source control
-3. Create a PowerShell module skeleton structure
-4. Develop functions for VM cloning (linked and full clones)
-5. Implement interactive parameter gathering
-6. Add error handling and validation
-7. Demonstrate module functionality with proper documentation
-
----
-
-## ⚠️ Important Notes
-
-### Academic Integrity
-- **Code must be your own work**
-- Discussion and troubleshooting with others: ✅ Allowed
-- Sharing/copying code: ❌ Prohibited
-- If you borrow from online resources or get hints:
-  - Add comments crediting the source
-  - Include links to original source
-  - Document in wiki and mention in video
-
-### AI Usage Policy
-- You may use AI assistance (ChatGPT, Copilot, etc.)
-- Must understand and implement code yourself
-- Start with your own code foundation
-- Comment on AI usage in your code
-- Explain code functionality in your own words during demo
-- Oral narration must demonstrate understanding
-
----
-
-## Resources
-
-### Official Documentation
-- **PowerCLI Reference:** https://developer.broadcom.com/powercli/
-- **PowerCLI Core Docs:** https://powercli-core.readthedocs.io/
-- **Managed Object Browser Guide:** [Link from course]
-
-### Course Materials
-- **The 480.psm1 Module Guide:** [Course link]
-- **Proof Video Example:** [Course link]
-- **Module Skeleton Guide:** [Same as module video]
-
----
-
-## Part 1: Development Environment Setup
-
 ### 1. Installed Visual Studio Code on xubuntu-wan
-
-**What you're doing:** Installing a professional IDE for PowerShell development
-
-**From xubuntu-wan terminal:**
 
 #### Downloaded and Installed VS Code
 ````bash
 # Update package lists
 sudo apt update
 
-# Install dependencies
-sudo apt install -y wget gpg apt-transport-https
-
-# Download Microsoft GPG key
-wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
-sudo install -D -o root -g root -m 644 packages.microsoft.gpg /etc/apt/keyrings/packages.microsoft.gpg
-
-# Add VS Code repository
-sudo sh -c 'echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" > /etc/apt/sources.list.d/vscode.list'
-
-# Clean up GPG file
-rm -f packages.microsoft.gpg
-
-# Update package lists with new repository
-sudo apt update
-
 # Install VS Code
-sudo apt install -y code
-
-# Verify installation
-code --version
-````
-
-**Alternative - Snap installation:**
-````bash
-# Install via snap (simpler method)
-sudo snap install --classic code
+sudo apt install code
 
 # Verify installation
 code --version
 ````
 
 #### Launched VS Code
-````bash
-# Launch VS Code
+```bash
 code
-
-# Or launch with specific folder
-code ~/480-utils
-````
-
----
+```
+Or you can search for it in Applications
 
 ### 2. Installed PowerShell Extension in VS Code
-
-**What you're doing:** Adding PowerShell language support to VS Code
 
 **In VS Code:**
 
@@ -135,69 +34,36 @@ code ~/480-utils
 - Waited for installation to complete
 - Extension automatically activated
 
-**Verified installation:**
-- Created test file: `test.ps1`
-- VS Code should show PowerShell syntax highlighting
-- PowerShell extension should show in bottom status bar
-
-#### Configured PowerShell Extension (Optional)
-**Settings → Extensions → PowerShell:**
-- **Code Formatting:** On Type (auto-format)
-- **Script Analysis:** Enabled (linting)
-- **Integrated Console:** Show at startup
-
 ---
 
 ### 3. Configured Git for Source Control
 
-**What you're doing:** Setting up Git with your identity for version control
-
 **From xubuntu-wan terminal:**
 
-#### Installed Git (if not already present)
+#### Installed Git
 ````bash
 # Check if git installed
 git --version
 
 # If not installed:
-sudo apt install -y git
+sudo apt install git
 ````
 
 #### Configured Git User Identity
 ````bash
-# Set your name (use your actual name)
-git config --global user.name "Your Name"
+# Set your name
+git config --global user.name
 
-# Set your email (use your GitHub email)
-git config --global user.email "your.email@example.com"
+# Set your email
+git config --global user.email
 
 # Verify configuration
 git config --global --list
 ````
 
-**Expected output:**
-````
-user.name=Your Name
-user.email=your.email@example.com
-````
-
-#### Configured Additional Git Settings
-````bash
-# Set default editor (optional)
-git config --global core.editor "nano"
-
-# Set default branch name
-git config --global init.defaultBranch main
-
-# Enable colored output
-git config --global color.ui auto
-````
-
 ---
 
 ### 4. Connected GitHub Account to VS Code
-
-**What you're doing:** Enabling GitHub integration for source control
 
 **In VS Code:**
 
@@ -214,98 +80,11 @@ git config --global color.ui auto
 - Authorized VS Code to access GitHub
 - Returned to VS Code (should show GitHub username)
 
-**Alternative - Using Personal Access Token:**
-````bash
-# If SSO required, create personal access token:
-# GitHub → Settings → Developer settings → Personal access tokens → Generate new token
-
-# Configure git to use token
-git config --global credential.helper store
-
-# First git push will prompt for username and token
-````
-
 ---
 
-### 5. Created GitHub Repository for 480-utils
+### 5. Module Structure
 
-**What you're doing:** Creating a repository to store your PowerShell module
-
-**On GitHub website:**
-
-#### Created New Repository
-- Navigated to: https://github.com
-- Clicked **New repository** (green button)
-
-**Repository settings:**
-- **Repository name:** `480-utils` or `SYS480-utils`
-- **Description:** "PowerShell module for VMware automation - SYS480"
-- **Visibility:** Private (recommended for coursework)
-- **Initialize:** 
-  - ✅ Add README file
-  - ✅ Add .gitignore (choose PowerShell template)
-  - ❌ Choose a license (or MIT if you prefer)
-
-- Clicked **Create repository**
-
-#### Cloned Repository to xubuntu-wan
-````bash
-# Navigate to workspace directory
-cd ~
-mkdir -p workspace
-cd workspace
-
-# Clone repository
-git clone https://github.com/yourusername/480-utils.git
-
-# Navigate into repository
-cd 480-utils
-
-# Verify remote
-git remote -v
-````
-
-**Expected output:**
-````
-origin  https://github.com/yourusername/480-utils.git (fetch)
-origin  https://github.com/yourusername/480-utils.git (push)
-````
-
-#### Opened Repository in VS Code
-````bash
-# Open VS Code in repository directory
-code .
-````
-
----
-
-## Part 2: PowerShell Module Structure
-
-### 6. Understanding PowerShell Module Basics
-
-**What you're doing:** Learning PowerShell module structure and organization
-
-**PowerShell Module Components:**
-
-#### Module File (.psm1)
-- Contains function definitions
-- Main code file
-- Named: `480-utils.psm1`
-
-#### Module Manifest (.psd1) - Optional
-- Metadata about module
-- Version, author, description
-- Dependencies and requirements
-- Named: `480-utils.psd1`
-
-#### Configuration File (.json or .psd1)
-- Stores configuration values
-- vCenter credentials
-- Default settings
-- Named: `480-config.json` or `480-config.psd1`
-
-**Module Structure:**
-````
+```
 480-utils/
 ├── 480-utils.psm1           # Main module file
 ├── 480-utils.psd1           # Module manifest (optional)
@@ -314,254 +93,28 @@ code .
 ├── .gitignore               # Git ignore rules
 └── examples/                # Usage examples (optional)
     └── example-usage.ps1
-````
+```
 
 ---
 
-### 7. Created Module Skeleton
-
-**What you're doing:** Building the basic structure for your PowerShell module
-
-**Reference:** Course module skeleton guide (same as module video)
-
-**In VS Code, created new file:** `480-utils.psm1`
-
-#### Basic Module Template
-````powershell
-<#
-.SYNOPSIS
-    480-utils PowerShell Module for VMware Automation
-.DESCRIPTION
-    This module provides functions for automating VMware tasks in SYS480 course.
-    Includes VM cloning, configuration, and management functions.
-.NOTES
-    Author: Your Name
-    Course: SYS480
-    Date: February 2026
-#>
-
-# Module Variables
-$script:config = $null
-
-#region Configuration Functions
-
-<#
-.SYNOPSIS
-    Loads configuration from 480-config.json
-.DESCRIPTION
-    Reads configuration file and stores values in module variable
-.EXAMPLE
-    Get-480Config
-#>
-function Get-480Config {
-    [CmdletBinding()]
-    param()
-    
-    try {
-        $configPath = Join-Path $PSScriptRoot "480-config.json"
-        
-        if (-not (Test-Path $configPath)) {
-            Write-Warning "Configuration file not found: $configPath"
-            return $null
-        }
-        
-        $script:config = Get-Content $configPath | ConvertFrom-Json
-        return $script:config
-    }
-    catch {
-        Write-Error "Failed to load configuration: $_"
-        return $null
-    }
-}
-
-#endregion
-
-#region Connection Functions
-
-<#
-.SYNOPSIS
-    Connects to vCenter server
-.DESCRIPTION
-    Establishes connection to vCenter using credentials from config
-.EXAMPLE
-    Connect-480vCenter
-#>
-function Connect-480vCenter {
-    [CmdletBinding()]
-    param()
-    
-    try {
-        # Load configuration if not already loaded
-        if (-not $script:config) {
-            Get-480Config | Out-Null
-        }
-        
-        if (-not $script:config) {
-            throw "Configuration not loaded"
-        }
-        
-        # Check if already connected
-        if ($global:DefaultVIServer) {
-            Write-Host "Already connected to: $($global:DefaultVIServer.Name)" -ForegroundColor Green
-            return $global:DefaultVIServer
-        }
-        
-        Write-Host "Connecting to vCenter: $($script:config.vcenter_server)" -ForegroundColor Cyan
-        
-        # Connect to vCenter
-        $connection = Connect-VIServer -Server $script:config.vcenter_server `
-            -User $script:config.vcenter_user `
-            -Password $script:config.vcenter_password `
-            -ErrorAction Stop
-        
-        Write-Host "Successfully connected to vCenter" -ForegroundColor Green
-        return $connection
-    }
-    catch {
-        Write-Error "Failed to connect to vCenter: $_"
-        return $null
-    }
-}
-
-#endregion
-
-#region VM Cloning Functions
-
-<#
-.SYNOPSIS
-    Creates a linked clone from a VM snapshot
-.DESCRIPTION
-    Creates a linked clone of a VM from specified snapshot.
-    Prompts for required parameters if not provided.
-.PARAMETER VMName
-    Name of the source VM to clone
-.PARAMETER SnapshotName
-    Name of the snapshot to use as base
-.PARAMETER CloneName
-    Name for the new linked clone
-.PARAMETER Datastore
-    Datastore where clone should be created
-.EXAMPLE
-    New-480LinkedClone -VMName "ubuntu-base" -SnapshotName "Base" -CloneName "ubuntu-test-01"
-.EXAMPLE
-    New-480LinkedClone
-    (Prompts for all parameters)
-#>
-function New-480LinkedClone {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory=$false)]
-        [string]$VMName,
-        
-        [Parameter(Mandatory=$false)]
-        [string]$SnapshotName = "Base",
-        
-        [Parameter(Mandatory=$false)]
-        [string]$CloneName,
-        
-        [Parameter(Mandatory=$false)]
-        [string]$Datastore
-    )
-    
-    # TODO: Implement linked clone function
-    Write-Host "New-480LinkedClone function - To be implemented" -ForegroundColor Yellow
-}
-
-<#
-.SYNOPSIS
-    Creates a full clone from a VM snapshot
-.DESCRIPTION
-    Creates a full (independent) clone via temporary linked clone method.
-    This is ideal for "live systems" that have a Base snapshot.
-.PARAMETER VMName
-    Name of the source VM to clone
-.PARAMETER SnapshotName
-    Name of the snapshot to use as base (default: "Base")
-.PARAMETER CloneName
-    Name for the new full clone
-.PARAMETER Datastore
-    Datastore where clone should be created
-.EXAMPLE
-    New-480FullClone -VMName "server2019-base" -CloneName "dc-02"
-#>
-function New-480FullClone {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory=$false)]
-        [string]$VMName,
-        
-        [Parameter(Mandatory=$false)]
-        [string]$SnapshotName = "Base",
-        
-        [Parameter(Mandatory=$false)]
-        [string]$CloneName,
-        
-        [Parameter(Mandatory=$false)]
-        [string]$Datastore
-    )
-    
-    # TODO: Implement full clone function
-    Write-Host "New-480FullClone function - To be implemented" -ForegroundColor Yellow
-}
-
-#endregion
-
-# Export module functions
-Export-ModuleMember -Function @(
-    'Get-480Config',
-    'Connect-480vCenter',
-    'New-480LinkedClone',
-    'New-480FullClone'
-)
-
-# Module initialization
-Write-Host "480-utils module loaded" -ForegroundColor Green
-````
-
----
-
-### 8. Created Configuration File
-
-**What you're doing:** Creating a JSON configuration file for settings
+### 6. Created Configuration File
 
 **In VS Code, created new file:** `480-config.json`
-````json
+```json
 {
     "vcenter_server": "vcenter.yourname.local",
-    "vcenter_user": "yourname-adm@yourname.local",
-    "vcenter_password": "YourPassword",
     "datacenter": "480-yourname",
     "default_datastore": "datastore1",
     "default_network": "480-WAN",
     "default_snapshot": "Base"
 }
-````
-
-**⚠️ SECURITY WARNING:**
-````bash
-# Add config file to .gitignore to avoid committing passwords
-echo "480-config.json" >> .gitignore
-````
-
-**Alternative - Template file:**
-````json
-// 480-config.json.template
-{
-    "vcenter_server": "vcenter.example.local",
-    "vcenter_user": "admin@vsphere.local",
-    "vcenter_password": "CHANGE_ME",
-    "datacenter": "480-datacenter",
-    "default_datastore": "datastore1",
-    "default_network": "480-WAN",
-    "default_snapshot": "Base"
-}
-````
+```
 
 ---
 
 ## Part 3: Implementing Clone Functions
 
-### 9. Implemented Linked Clone Function
+### 8. Implemented Linked Clone Function
 
 **What you're doing:** Creating a function to deploy linked clones
 
@@ -704,7 +257,7 @@ function New-480LinkedClone {
 
 ---
 
-### 10. Implemented Full Clone Function
+### 9. Implemented Full Clone Function
 
 **What you're doing:** Creating a function to deploy full (independent) clones
 
