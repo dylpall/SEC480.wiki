@@ -174,23 +174,7 @@ Remove-VM -VM "test-vm" -DeletePermanently -Confirm:$false
 
 ### Test Ansible
 ```bash
-# Test inventory
-ansible-inventory --list
-
-# Test host connectivity
-ansible all -m ping
-
-# Test specific group
-ansible management -m ping
-
-# Test playbook syntax
-ansible-playbook playbooks/test-connection.yml --syntax-check
-
-# Run playbook in check mode
-ansible-playbook playbooks/test-connection.yml --check
-
-# Run playbook
-ansible-playbook playbooks/test-connection.yml
+ansible vyos -m ping -i ./inventories/fw-blue23-vars.txt --user vyos --ask-pass
 ```
 
 
