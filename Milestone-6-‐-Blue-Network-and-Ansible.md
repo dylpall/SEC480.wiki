@@ -2,7 +2,6 @@
 
 ### Network Functions
 
-**From PowerShell:**
 ```powershell
 # Launch PowerShell
 pwsh
