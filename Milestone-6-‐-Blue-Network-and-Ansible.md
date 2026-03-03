@@ -1,22 +1,6 @@
 # Milestone 6 - Blue Network and vyos Provisioning with Ansible
 
-### Updated Module Exports
-
-```powershell
-# Export module functions
-Export-ModuleMember -Function @(
-    'Get-480Config',
-    'Connect-480vCenter',
-    'New-480LinkedClone',
-    'New-480FullClone',
-    'New-480Network',        # NEW
-    'Get-480IP'              # NEW
-)
-```
-
----
-
-### Tested Network Functions
+### Network Functions
 
 **From PowerShell:**
 ```powershell
