@@ -36,23 +36,6 @@ Import-Module ./480-utils.psm1 -Force
 New-480Network -SwitchName "Blue1" -PortGroupName "Blue1"
 ```
 
-**Expected output:**
-```
-=== Creating New Virtual Network ===
-Target ESXi Host: super-jgmt1.yourname.local
-Creating virtual switch: Blue1
-✓ Virtual switch created successfully
-Creating port group: Blue1 on switch Blue1
-✓ Port group created successfully
-
-=== Network Configuration ===
-ESXi Host:      super-jgmt1.yourname.local
-Virtual Switch: Blue1
-Port Group:     Blue1
-VLAN ID:        0
-=== Network Creation Complete ===
-```
-
 **Verified in vSphere Client:**
 - Navigated to ESXi host → Configure → Virtual Switches
 - Confirmed Blue1 switch exists
@@ -62,19 +45,6 @@ VLAN ID:        0
 ```powershell
 # Test with powered-on VM
 Get-480IP -VMName "xubuntu-wan"
-
-# Test showing all IPs
-Get-480IP -VMName "dc1" -ShowAllIPs
-```
-
-**Expected output:**
-```
-=== VM Network Information ===
-VM Name:        xubuntu-wan
-Power State:    PoweredOn
-Network Adapter: Network adapter 1
-MAC Address:    00:50:56:XX:XX:XX
-IP Address:     10.0.17.100
 ```
 
 ---
