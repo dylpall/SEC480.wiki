@@ -48,26 +48,6 @@ Get-VM -Name "blue23-fw"
 
 ---
 
-### Updated Module Exports
-
-**Update export list at bottom of `480-utils.psm1`:**
-```powershell
-# Export module functions
-Export-ModuleMember -Function @(
-    'Get-480Config',
-    'Connect-480vCenter',
-    'New-480LinkedClone',
-    'New-480FullClone',
-    'New-480Network',
-    'Get-480IP',
-    'Start-480VM',           # NEW
-    'Stop-480VM',            # NEW
-    'Set-480Network'         # NEW
-)
-```
-
----
-
 ### Tested VM Management Functions
 
 **From PowerShell:**
@@ -78,8 +58,7 @@ Import-Module ./480-utils.psm1 -Force
 # 1: Start VM
 Start-480VM -VMName "blue1-fw"
 
-# 2: Get IP of started VM (wait a moment for boot)
-Start-Sleep -Seconds 30
+# 2: Get IP of started VM
 Get-480IP -VMName "blue1-fw"
 
 # 3: Set blue1-fw eth1 (second adapter) to Blue1 network
@@ -132,42 +111,6 @@ EOF
 ```
 
 ---
-
-## Testing and Verification
-
-### Test Network Functions
-```powershell
-# Test network creation
-New-480Network -SwitchName "TestNet" -PortGroupName "TestNet"
-
-# Verify in vSphere Client
-Get-VirtualSwitch -Name "TestNet"
-Get-VirtualPortGroup -Name "TestNet"
-
-# Test IP retrieval
-Get-480IP -VMName "xubuntu-wan"
-
-# Clean up test network
-Get-VirtualPortGroup -Name "TestNet" | Remove-VirtualPortGroup -Confirm:$false
-Get-VirtualSwitch -Name "TestNet" | Remove-VirtualSwitch -Confirm:$false
-```
-
-### Test VM Management
-```powershell
-# Create test VM if needed
-New-480LinkedClone -VMName "ubuntu-server-base" -CloneName "test-vm"
-
-# Test power operations
-Start-480VM -VMName "test-vm"
-Get-VM -Name "test-vm" | Select PowerState
-
-Stop-480VM -VMName "test-vm" -Force
-Get-VM -Name "test-vm" | Select PowerState
-
-# Test network configuration
-Set-480Network -VMName "test-vm" -NetworkName "480-WAN"
-Get-NetworkAdapter -VM "test-vm" | Select NetworkName
-```
 
 ### Test Ansible
 ```bash
