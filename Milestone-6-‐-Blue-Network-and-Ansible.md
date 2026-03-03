@@ -1,7 +1,5 @@
 # Milestone 6 - Blue Network and vyos Provisioning with Ansible
 
-
-
 ### Updated Module Exports
 
 ```powershell
@@ -87,8 +85,7 @@ Export-ModuleMember -Function @(
 
 ---
 
-### 11. Tested VM Management Functions
-
+### Tested VM Management Functions
 
 **From PowerShell:**
 ```powershell
@@ -153,7 +150,7 @@ EOF
 
 ---
 
-### 19. Performed First Ansible Ping Test
+### Performed First Ansible Ping Test
 
 #### Test Single Host (xubuntu-wan)
 ```bash
