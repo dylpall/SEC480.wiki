@@ -1,6 +1,7 @@
 # Milestone 6 - Blue Network and vyos Provisioning with Ansible
 
 
+
 ### Updated Module Exports
 
 ```powershell
@@ -10,8 +11,6 @@ Export-ModuleMember -Function @(
     'Connect-480vCenter',
     'New-480LinkedClone',
     'New-480FullClone',
-    'Start-MyVM',
-    'Stop-MyVM',
     'New-480Network',        # NEW
     'Get-480IP'              # NEW
 )
@@ -19,7 +18,7 @@ Export-ModuleMember -Function @(
 
 ---
 
-### 6. Tested Network Functions
+### Tested Network Functions
 
 **From PowerShell:**
 ```powershell
@@ -33,7 +32,7 @@ cd ~/modules/480-utils
 Import-Module ./480-utils.psm1 -Force
 
 # Test 1: Create Blue network
-New-480Network -SwitchName "Blue1" -PortGroupName "Blue1"
+New-Network -SwitchName "BLUE23-LAN" -PortGroupName "BLUE23-LAN"
 ```
 
 **Verified in vSphere Client:**
@@ -49,13 +48,7 @@ Get-480IP -VMName "xubuntu-wan"
 
 ---
 
-## Part 2: Blue Firewall Deployment (Milestone 6.2)
-
-### 7. Cloned vyos Firewall for Blue Network
-
-**What you're doing:** Deploying a new vyos firewall for the Blue network
-
-**Reference:** Demo video covering Deliverables 2, 3, and 4
+### Cloned vyos Firewall for Blue Network
 
 **From PowerShell:**
 ```powershell
@@ -63,18 +56,13 @@ Get-480IP -VMName "xubuntu-wan"
 Import-Module ./480-utils.psm1 -Force
 
 # Clone vyos-base to create blueX-fw (replace X with your super number)
-New-480LinkedClone -VMName "vyos-base" -CloneName "blue1-fw" -SnapshotName "Base"
+FullClone -selected_vm $selectedVM -selected_datastore $selectedDatastore
 ```
-
-**When prompted:**
-- Select appropriate datastore
-- **Do NOT power on yet** - leave powered off
-- Firewall will be configured via Ansible before first boot
 
 **Verified creation:**
 ```powershell
 # Check VM exists
-Get-VM -Name "blue1-fw"
+Get-VM -Name "blue23-fw"
 
 # Should show PowerState: PoweredOff
 ```
@@ -83,361 +71,12 @@ Get-VM -Name "blue1-fw"
 ```
 Name         PowerState Num CPUs MemoryGB
 ----         ---------- -------- --------
-blue1-fw     PoweredOff 2        2.000
+blue23-fw     PoweredOff 2        2.000
 ```
 
 ---
 
-### 8. Created VM Power Management Functions
-
-**What you're doing:** Adding functions to start and stop VMs
-
-**In `480-utils.psm1`, add new region:**
-```powershell
-#region VM Management Functions
-
-<#
-.SYNOPSIS
-    Starts one or more virtual machines
-.DESCRIPTION
-    Powers on specified VM(s). Accepts single VM name or array of names.
-    Note: Function name different from PowerCLI Start-VM to avoid conflicts.
-.PARAMETER VMName
-    Name of VM or array of VM names to start
-.PARAMETER Wait
-    Wait for VM to fully boot before returning
-.EXAMPLE
-    Start-480VM -VMName "ubuntu-01"
-.EXAMPLE
-    Start-480VM -VMName "ubuntu-01","blue1-fw" -Wait
-#>
-function Start-480VM {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory=$true, ValueFromPipeline=$true)]
-        [string[]]$VMName,
-        
-        [Parameter(Mandatory=$false)]
-        [switch]$Wait
-    )
-    
-    begin {
-        Write-Host "`n=== Starting Virtual Machine(s) ===" -ForegroundColor Cyan
-        
-        # Ensure connected to vCenter
-        if (-not $global:DefaultVIServer) {
-            Write-Host "Not connected to vCenter. Connecting..." -ForegroundColor Yellow
-            Connect-480vCenter | Out-Null
-        }
-        
-        if (-not $global:DefaultVIServer) {
-            Write-Error "Failed to connect to vCenter. Cannot proceed."
-            return
-        }
-    }
-    
-    process {
-        foreach ($name in $VMName) {
-            try {
-                Write-Host "`nProcessing VM: $name" -ForegroundColor Cyan
-                
-                # Get VM
-                $vm = Get-VM -Name $name -ErrorAction Stop
-                
-                # Check current power state
-                if ($vm.PowerState -eq 'PoweredOn') {
-                    Write-Host "VM '$name' is already powered on" -ForegroundColor Yellow
-                    continue
-                }
-                
-                # Start VM
-                Write-Host "Starting VM: $name" -ForegroundColor Yellow
-                Start-VM -VM $vm -Confirm:$false -ErrorAction Stop | Out-Null
-                
-                Write-Host "✓ VM '$name' started successfully" -ForegroundColor Green
-                
-                # Wait for VMware Tools if requested
-                if ($Wait) {
-                    Write-Host "Waiting for VMware Tools to start..." -ForegroundColor Yellow
-                    $timeout = 120  # 2 minutes
-                    $elapsed = 0
-                    
-                    while ($elapsed -lt $timeout) {
-                        $vm = Get-VM -Name $name
-                        if ($vm.Guest.State -eq 'Running') {
-                            Write-Host "✓ VMware Tools is running" -ForegroundColor Green
-                            break
-                        }
-                        Start-Sleep -Seconds 5
-                        $elapsed += 5
-                    }
-                    
-                    if ($elapsed -ge $timeout) {
-                        Write-Warning "Timeout waiting for VMware Tools on '$name'"
-                    }
-                }
-            }
-            catch {
-                Write-Error "Failed to start VM '$name': $_"
-                Write-Host "Error Details: $($_.Exception.Message)" -ForegroundColor Red
-            }
-        }
-    }
-    
-    end {
-        Write-Host "`n=== VM Start Operation Complete ===`n" -ForegroundColor Cyan
-    }
-}
-
-<#
-.SYNOPSIS
-    Stops one or more virtual machines
-.DESCRIPTION
-    Powers off specified VM(s). Can perform graceful shutdown or hard power off.
-    Note: Function name different from PowerCLI Stop-VM to avoid conflicts.
-.PARAMETER VMName
-    Name of VM or array of VM names to stop
-.PARAMETER Graceful
-    Perform graceful shutdown (requires VMware Tools)
-.PARAMETER Force
-    Skip confirmation prompt
-.EXAMPLE
-    Stop-480VM -VMName "ubuntu-01"
-.EXAMPLE
-    Stop-480VM -VMName "ubuntu-01" -Graceful -Force
-#>
-function Stop-480VM {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory=$true, ValueFromPipeline=$true)]
-        [string[]]$VMName,
-        
-        [Parameter(Mandatory=$false)]
-        [switch]$Graceful,
-        
-        [Parameter(Mandatory=$false)]
-        [switch]$Force
-    )
-    
-    begin {
-        Write-Host "`n=== Stopping Virtual Machine(s) ===" -ForegroundColor Cyan
-        
-        # Ensure connected to vCenter
-        if (-not $global:DefaultVIServer) {
-            Write-Host "Not connected to vCenter. Connecting..." -ForegroundColor Yellow
-            Connect-480vCenter | Out-Null
-        }
-        
-        if (-not $global:DefaultVIServer) {
-            Write-Error "Failed to connect to vCenter. Cannot proceed."
-            return
-        }
-    }
-    
-    process {
-        foreach ($name in $VMName) {
-            try {
-                Write-Host "`nProcessing VM: $name" -ForegroundColor Cyan
-                
-                # Get VM
-                $vm = Get-VM -Name $name -ErrorAction Stop
-                
-                # Check current power state
-                if ($vm.PowerState -eq 'PoweredOff') {
-                    Write-Host "VM '$name' is already powered off" -ForegroundColor Yellow
-                    continue
-                }
-                
-                # Confirm unless Force specified
-                if (-not $Force) {
-                    $confirm = Read-Host "Stop VM '$name'? (y/n)"
-                    if ($confirm -ne 'y' -and $confirm -ne 'Y') {
-                        Write-Host "Skipping VM '$name'" -ForegroundColor Yellow
-                        continue
-                    }
-                }
-                
-                # Stop VM
-                if ($Graceful) {
-                    Write-Host "Performing graceful shutdown of VM: $name" -ForegroundColor Yellow
-                    Shutdown-VMGuest -VM $vm -Confirm:$false -ErrorAction Stop | Out-Null
-                    Write-Host "Graceful shutdown initiated (may take time)" -ForegroundColor Yellow
-                } else {
-                    Write-Host "Stopping VM: $name" -ForegroundColor Yellow
-                    Stop-VM -VM $vm -Confirm:$false -ErrorAction Stop | Out-Null
-                    Write-Host "✓ VM '$name' stopped successfully" -ForegroundColor Green
-                }
-            }
-            catch {
-                Write-Error "Failed to stop VM '$name': $_"
-                Write-Host "Error Details: $($_.Exception.Message)" -ForegroundColor Red
-            }
-        }
-    }
-    
-    end {
-        Write-Host "`n=== VM Stop Operation Complete ===`n" -ForegroundColor Cyan
-    }
-}
-
-#endregion
-```
-
----
-
-### 9. Created Network Adapter Configuration Function
-
-**What you're doing:** Adding function to set VM network adapters
-
-**Add to VM Management Functions region:**
-```powershell
-<#
-.SYNOPSIS
-    Sets network adapter(s) on a virtual machine
-.DESCRIPTION
-    Configures one or more network adapters on a VM to connect to specified network(s).
-    Can set specific adapter by index or all adapters.
-.PARAMETER VMName
-    Name of the virtual machine
-.PARAMETER NetworkName
-    Name of the network/port group to connect to
-.PARAMETER AdapterNumber
-    Specific adapter number to configure (1-based index). If not specified, sets first adapter.
-.PARAMETER AllAdapters
-    Switch to set all adapters to the same network
-.EXAMPLE
-    Set-480Network -VMName "blue1-fw" -NetworkName "Blue1" -AdapterNumber 2
-    (Sets second network adapter to Blue1 network)
-.EXAMPLE
-    Set-480Network -VMName "ubuntu-01" -NetworkName "480-WAN"
-    (Sets first adapter to 480-WAN)
-#>
-function Set-480Network {
-    [CmdletBinding()]
-    param(
-        [Parameter(Mandatory=$true)]
-        [string]$VMName,
-        
-        [Parameter(Mandatory=$true)]
-        [string]$NetworkName,
-        
-        [Parameter(Mandatory=$false)]
-        [int]$AdapterNumber,
-        
-        [Parameter(Mandatory=$false)]
-        [switch]$AllAdapters
-    )
-    
-    begin {
-        Write-Host "`n=== Setting VM Network Adapter ===" -ForegroundColor Cyan
-        
-        # Ensure connected to vCenter
-        if (-not $global:DefaultVIServer) {
-            Write-Host "Not connected to vCenter. Connecting..." -ForegroundColor Yellow
-            Connect-480vCenter | Out-Null
-        }
-        
-        if (-not $global:DefaultVIServer) {
-            Write-Error "Failed to connect to vCenter. Cannot proceed."
-            return
-        }
-    }
-    
-    process {
-        try {
-            # Get VM
-            Write-Host "Looking for VM: $VMName" -ForegroundColor Cyan
-            $vm = Get-VM -Name $VMName -ErrorAction Stop
-            
-            if (-not $vm) {
-                throw "VM '$VMName' not found"
-            }
-            
-            Write-Host "Found VM: $($vm.Name)" -ForegroundColor Green
-            
-            # Verify network exists
-            Write-Host "Verifying network: $NetworkName" -ForegroundColor Cyan
-            $network = Get-VirtualPortGroup -Name $NetworkName -ErrorAction Stop
-            
-            if (-not $network) {
-                throw "Network '$NetworkName' not found"
-            }
-            
-            Write-Host "Found network: $($network.Name)" -ForegroundColor Green
-            
-            # Get network adapters
-            $adapters = Get-NetworkAdapter -VM $vm
-            
-            if (-not $adapters) {
-                throw "No network adapters found on VM '$VMName'"
-            }
-            
-            Write-Host "`nVM has $($adapters.Count) network adapter(s)" -ForegroundColor Cyan
-            
-            # Display current adapter configuration
-            Write-Host "`nCurrent Adapter Configuration:" -ForegroundColor Cyan
-            $adapters | ForEach-Object {
-                $index = $adapters.IndexOf($_) + 1
-                Write-Host "  Adapter $index : $($_.NetworkName) (MAC: $($_.MacAddress))" -ForegroundColor White
-            }
-            
-            # Determine which adapters to configure
-            if ($AllAdapters) {
-                $adaptersToSet = $adapters
-                Write-Host "`nSetting ALL adapters to network: $NetworkName" -ForegroundColor Yellow
-            } elseif ($AdapterNumber) {
-                if ($AdapterNumber -lt 1 -or $AdapterNumber -gt $adapters.Count) {
-                    throw "Invalid adapter number. VM has $($adapters.Count) adapter(s)."
-                }
-                $adaptersToSet = @($adapters[$AdapterNumber - 1])
-                Write-Host "`nSetting adapter $AdapterNumber to network: $NetworkName" -ForegroundColor Yellow
-            } else {
-                # Default: set first adapter
-                $adaptersToSet = @($adapters[0])
-                Write-Host "`nSetting first adapter to network: $NetworkName" -ForegroundColor Yellow
-            }
-            
-            # Set network on selected adapters
-            foreach ($adapter in $adaptersToSet) {
-                $index = $adapters.IndexOf($adapter) + 1
-                
-                Write-Host "Configuring adapter $index..." -ForegroundColor Yellow
-                
-                Set-NetworkAdapter -NetworkAdapter $adapter `
-                    -NetworkName $NetworkName `
-                    -StartConnected $true `
-                    -Confirm:$false `
-                    -ErrorAction Stop | Out-Null
-                
-                Write-Host "✓ Adapter $index set to $NetworkName" -ForegroundColor Green
-            }
-            
-            # Display updated configuration
-            Write-Host "`nUpdated Adapter Configuration:" -ForegroundColor Cyan
-            $updatedAdapters = Get-NetworkAdapter -VM $vm
-            $updatedAdapters | ForEach-Object {
-                $index = $updatedAdapters.IndexOf($_) + 1
-                Write-Host "  Adapter $index : $($_.NetworkName) (MAC: $($_.MacAddress))" -ForegroundColor White
-            }
-            
-            Write-Host "`n✓ Network configuration updated successfully" -ForegroundColor Green
-        }
-        catch {
-            Write-Error "Failed to set network: $_"
-            Write-Host "Error Details: $($_.Exception.Message)" -ForegroundColor Red
-            return $null
-        }
-    }
-    
-    end {
-        Write-Host "=== Network Configuration Complete ===`n" -ForegroundColor Cyan
-    }
-}
-```
-
----
-
-### 10. Updated Module Exports (Again)
+### Updated Module Exports
 
 **Update export list at bottom of `480-utils.psm1`:**
 ```powershell
@@ -447,9 +86,6 @@ Export-ModuleMember -Function @(
     'Connect-480vCenter',
     'New-480LinkedClone',
     'New-480FullClone',
-    'Test-480VMNameAvailable',
-    'Get-480AvailableDatastores',
-    'Test-480CloneParameters',
     'New-480Network',
     'Get-480IP',
     'Start-480VM',           # NEW
@@ -462,7 +98,6 @@ Export-ModuleMember -Function @(
 
 ### 11. Tested VM Management Functions
 
-**What you're doing:** Verifying power management and network functions
 
 **From PowerShell:**
 ```powershell
@@ -492,39 +127,11 @@ Adapter 1 (eth0): 480-WAN    (management/WAN interface)
 Adapter 2 (eth1): Blue1      (internal Blue network interface)
 ```
 
----
-
-### 12. Committed Module Updates to GitHub
-
-**What you're doing:** Saving your work to version control
-```bash
-# Check status
-git status
-
-# Add modified files
-git add 480-utils.psm1
-
-# Commit with descriptive message
-git commit -m "Milestone 6: Add networking and VM management functions
-
-- Added New-480Network for virtual switch/port group creation
-- Added Get-480IP to retrieve VM network information
-- Added Start-480VM and Stop-480VM for power management
-- Added Set-480Network for network adapter configuration
-- Created Blue1 network infrastructure
-- Deployed blue1-fw firewall (powered off for Ansible config)"
-
-# Push to GitHub
-git push origin main
-```
 
 ---
 
-## Part 3: Ansible Installation and Configuration (Milestone 6.3)
 
-### 13. Installed Ansible on xubuntu-wan
-
-**What you're doing:** Installing Ansible automation tool
+### Installed Ansible on xubuntu-wan
 
 **Reference:** 
 - Ansible dependencies guide: https://greenmountaincyber.com/docs/topics/vmware/powercli/xubuntu-dependencies
@@ -545,219 +152,21 @@ python3 --version
 pip3 --version
 ```
 
-#### Installed Ansible via pip
-```bash
-# Install Ansible using pip (recommended for latest version)
-pip3 install --user ansible
-
-# Add Ansible to PATH (add to ~/.bashrc for persistence)
-echo 'export PATH=$PATH:~/.local/bin' >> ~/.bashrc
-source ~/.bashrc
-
-# Verify installation
+**Ansible Dependencies**
+```
+sudo apt install sshpass python3-paramiko git
+sudo apt-add-repository ppa:ansible/ansible
+sudo apt update
+sudo apt install ansible
 ansible --version
-```
 
-**Expected output:**
-```
-ansible [core 2.XX.X]
-  config file = None
-  configured module search path = ['/home/user/.ansible/plugins/modules']
-  ansible python module location = /home/user/.local/lib/python3.X/site-packages/ansible
-  ansible collection location = /home/user/.ansible/collections
-  executable location = /home/user/.local/bin/ansible
-  python version = 3.X.X
-```
 
-**Alternative - Install via apt (may be older version):**
-```bash
-sudo apt install -y ansible
-```
-
----
-
-### 14. Created Ansible Directory Structure
-
-**What you're doing:** Organizing Ansible files
-```bash
-# Create Ansible workspace
-mkdir -p ~/ansible-480
-cd ~/ansible-480
-
-# Create directory structure
-mkdir -p inventories
-mkdir -p playbooks
-mkdir -p roles
-mkdir -p group_vars
-mkdir -p host_vars
-
-# Create .gitignore for sensitive files
-cat > .gitignore << 'EOF'
-# Ansible sensitive files
-*.vault
-*vault.yml
-group_vars/all/vault.yml
-host_vars/*/vault.yml
-
-# SSH keys
-*.pem
-*.key
-id_rsa*
-
-# Sensitive configs
-480-config.json
-*-config.json
+cat >> ~/.ansible.cfg << EOF                                                               
+[defaults]
+host_key_checking = false
 EOF
 ```
 
-**Directory structure:**
-```
-ansible-480/
-├── inventories/          # Host inventory files
-├── playbooks/            # Ansible playbooks
-├── roles/                # Ansible roles
-├── group_vars/           # Group variables
-├── host_vars/            # Host-specific variables
-└── .gitignore            # Git ignore rules
-```
-
----
-
-### 15. Created Ansible Inventory File
-
-**What you're doing:** Defining hosts Ansible will manage
-
-**Created inventory file:** `inventories/480-hosts.yml`
-```yaml
----
-# Ansible inventory for SYS480 infrastructure
-
-all:
-  children:
-    # Management systems
-    management:
-      hosts:
-        xubuntu-wan:
-          ansible_host: 10.0.17.100
-          ansible_user: deployer
-    
-    # Windows domain controllers
-    domain_controllers:
-      hosts:
-        dc1:
-          ansible_host: 10.0.17.4
-          ansible_user: administrator
-          ansible_connection: winrm
-          ansible_port: 5985
-          ansible_winrm_transport: ntlm
-    
-    # VyOS firewalls
-    vyos_firewalls:
-      hosts:
-        480-fw:
-          ansible_host: 10.0.17.2
-          ansible_user: vyos
-          ansible_network_os: vyos
-        # blue1-fw will be added after configuration
-        # blue1-fw:
-        #   ansible_host: TBD
-        #   ansible_user: vyos
-        #   ansible_network_os: vyos
-    
-    # Linux servers
-    linux_servers:
-      hosts:
-        # Add Linux VMs here as deployed
-
-# Group variables
-management:
-  vars:
-    ansible_python_interpreter: /usr/bin/python3
-
-linux_servers:
-  vars:
-    ansible_python_interpreter: /usr/bin/python3
-
-vyos_firewalls:
-  vars:
-    ansible_connection: network_cli
-    ansible_network_os: vyos
-    ansible_python_interpreter: /usr/bin/python3
-```
-
----
-
-### 16. Created Ansible Configuration File
-
-**What you're doing:** Configuring Ansible behavior
-
-**Created:** `ansible.cfg`
-```ini
-[defaults]
-# Inventory file location
-inventory = ./inventories/480-hosts.yml
-
-# Disable host key checking (lab environment only!)
-host_key_checking = False
-
-# Set default remote user
-remote_user = deployer
-
-# Timeout settings
-timeout = 30
-
-# Display settings
-stdout_callback = yaml
-bin_ansible_callbacks = True
-
-# Retry files
-retry_files_enabled = False
-
-# Gathering facts
-gathering = smart
-fact_caching = jsonfile
-fact_caching_connection = /tmp/ansible_facts
-fact_caching_timeout = 86400
-
-# SSH settings
-[ssh_connection]
-ssh_args = -o ControlMaster=auto -o ControlPersist=60s
-pipelining = True
-
-# Privilege escalation
-[privilege_escalation]
-become = True
-become_method = sudo
-become_user = root
-become_ask_pass = False
-```
-
----
-
-### 17. Generated SSH Key for Ansible (if needed)
-
-**What you're doing:** Creating SSH key for passwordless authentication
-```bash
-# Check if SSH key exists
-ls -la ~/.ssh/id_rsa
-
-# If not exists, generate new key
-ssh-keygen -t rsa -b 4096 -C "ansible-480" -f ~/.ssh/id_rsa -N ""
-
-# Display public key
-cat ~/.ssh/id_rsa.pub
-```
-
-**Copy public key to target hosts (for passwordless SSH):**
-```bash
-# Copy to xubuntu-wan itself (for testing)
-ssh-copy-id deployer@10.0.17.100
-
-# Will be used later for other Linux hosts
-# ssh-copy-id deployer@<other-linux-host>
-```
-
----
 
 ### 18. Created Test Playbook for Ansible Ping
 
