@@ -12,4 +12,4 @@ Welcome to the SEC480 wiki!
 
 # [Milestone 4 - PowerCLI and Linked Clones](https://github.com/dylpall/SEC480/wiki/Milestone-4-%E2%80%90-PowerCLI-and-Linked-Clones)
 
-#[Milestone 5 - 480-Utils](https://github.com/dylpall/SEC480/wiki/Milestone-5-%E2%80%90-480-Utils)
+# [Milestone 5 - 480-Utils](https://github.com/dylpall/SEC480/wiki/Milestone-5-%E2%80%90-480-Utils)
