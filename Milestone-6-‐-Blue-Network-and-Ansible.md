@@ -167,9 +167,6 @@ Get-VM -Name "test-vm" | Select PowerState
 # Test network configuration
 Set-480Network -VMName "test-vm" -NetworkName "480-WAN"
 Get-NetworkAdapter -VM "test-vm" | Select NetworkName
-
-# Clean up
-Remove-VM -VM "test-vm" -DeletePermanently -Confirm:$false
 ```
 
 ### Test Ansible
@@ -177,11 +174,9 @@ Remove-VM -VM "test-vm" -DeletePermanently -Confirm:$false
 ansible vyos -m ping -i ./inventories/fw-blue23-vars.txt --user vyos --ask-pass
 ```
 
-
+---
 
 ## Troubleshooting Guide
-
-### PowerCLI Issues
 
 **Problem:** New-480Network fails with "switch already exists"
 ```powershell
@@ -193,7 +188,7 @@ Get-VirtualSwitch
 Get-VirtualSwitch -Name "Blue1" | Remove-VirtualSwitch -Confirm:$false
 
 # Recreate
-New-480Network -SwitchName "Blue1"
+New-480Network -SwitchName "BlueX"
 ```
 
 **Problem:** Get-480IP returns null
@@ -201,13 +196,6 @@ New-480Network -SwitchName "Blue1"
 Solution:
 # Verify VM is powered on
 Get-VM -Name "vm-name" | Select PowerState
-
-# Check VMware Tools status
-Get-VM -Name "vm-name" | Select @{N="Tools";E={$_.Guest.ToolsVersion}}
-
-# Wait for IP assignment
-Start-Sleep -Seconds 30
-Get-480IP -VMName "vm-name"
 ```
 
 **Problem:** Set-480Network fails
@@ -219,14 +207,11 @@ Get-VirtualPortGroup -Name "Blue1"
 # Check adapter count
 Get-NetworkAdapter -VM "vm-name"
 
-# Use correct adapter number (1-based)
+# Use correct adapter number
 Set-480Network -VMName "vm-name" -NetworkName "Blue1" -AdapterNumber 2
 ```
 
 ---
-
-
-
 
 # Deliverables
 
