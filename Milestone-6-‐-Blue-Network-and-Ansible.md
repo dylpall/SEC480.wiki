@@ -31,7 +31,7 @@ cd ~/modules/480-utils
 # Import updated module
 Import-Module ./480-utils.psm1 -Force
 
-# Test 1: Create Blue network
+# Create Blue network
 New-Network -SwitchName "BLUE23-LAN" -PortGroupName "BLUE23-LAN"
 ```
 
@@ -40,7 +40,7 @@ New-Network -SwitchName "BLUE23-LAN" -PortGroupName "BLUE23-LAN"
 - Confirmed Blue1 switch exists
 - Confirmed Blue1 port group exists
 
-**Test 2: Get IP address of existing VM:**
+**Get IP address of existing VM:**
 ```powershell
 # Test with powered-on VM
 Get-480IP -VMName "xubuntu-wan"
@@ -63,15 +63,6 @@ FullClone -selected_vm $selectedVM -selected_datastore $selectedDatastore
 ```powershell
 # Check VM exists
 Get-VM -Name "blue23-fw"
-
-# Should show PowerState: PoweredOff
-```
-
-**Expected output:**
-```
-Name         PowerState Num CPUs MemoryGB
-----         ---------- -------- --------
-blue23-fw     PoweredOff 2        2.000
 ```
 
 ---
@@ -104,29 +95,22 @@ Export-ModuleMember -Function @(
 # Reload module
 Import-Module ./480-utils.psm1 -Force
 
-# Test 1: Start a VM
+# 1: Start VM
 Start-480VM -VMName "blue1-fw"
 
-# Test 2: Get IP of started VM (wait a moment for boot)
+# 2: Get IP of started VM (wait a moment for boot)
 Start-Sleep -Seconds 30
 Get-480IP -VMName "blue1-fw"
 
-# Test 3: Set blue1-fw eth1 (second adapter) to Blue1 network
+# 3: Set blue1-fw eth1 (second adapter) to Blue1 network
 Set-480Network -VMName "blue1-fw" -NetworkName "Blue1" -AdapterNumber 2
 
-# Test 4: Verify adapter configuration
+# 4: Verify adapter configuration
 Get-NetworkAdapter -VM "blue1-fw" | Select-Object Parent, Name, NetworkName, MacAddress | Format-Table
 
-# Test 5: Stop the VM
+# 5: Stop VM
 Stop-480VM -VMName "blue1-fw" -Force
 ```
-
-**Expected adapter configuration for blue1-fw:**
-```
-Adapter 1 (eth0): 480-WAN    (management/WAN interface)
-Adapter 2 (eth1): Blue1      (internal Blue network interface)
-```
-
 
 ---
 
@@ -167,43 +151,14 @@ host_key_checking = false
 EOF
 ```
 
-
-### 18. Created Test Playbook for Ansible Ping
-
-**What you're doing:** Creating a simple playbook to test connectivity
-
-**Reference:** Sample demo video
-
-**Created:** `playbooks/test-connection.yml`
-```yaml
----
-- name: Test Ansible connectivity with ping
-  hosts: all
-  gather_facts: no
-  tasks:
-    - name: Ping test
-      ansible.builtin.ping:
-      
-    - name: Display success message
-      ansible.builtin.debug:
-        msg: "Successfully connected to {{ inventory_hostname }}"
-```
-
 ---
 
 ### 19. Performed First Ansible Ping Test
-
-**What you're doing:** Testing Ansible connectivity to hosts
-
-**From ansible-480 directory:**
 
 #### Test Single Host (xubuntu-wan)
 ```bash
 # Test connection to xubuntu-wan
 ansible xubuntu-wan -m ping
-
-# With verbose output
-ansible xubuntu-wan -m ping -vvv
 ```
 
 **Expected successful output:**
@@ -212,18 +167,6 @@ xubuntu-wan | SUCCESS => {
     "changed": false,
     "ping": "pong"
 }
-```
-
-#### Test Management Group
-```bash
-# Test all hosts in management group
-ansible management -m ping
-```
-
-#### Test All Hosts
-```bash
-# Test all hosts in inventory
-ansible all -m ping
 ```
 
 **Expected output for multiple hosts:**
@@ -238,70 +181,8 @@ dc1 | UNREACHABLE! => {
 }
 ```
 
-**Note:** Some hosts may be unreachable if they're not configured for Ansible yet (WinRM for Windows, network_cli for vyos). Focus on Linux hosts for now.
-
 ---
 
-### 20. Ran Test Playbook
-
-**What you're doing:** Executing your first Ansible playbook
-```bash
-# Run test playbook against specific hosts
-ansible-playbook playbooks/test-connection.yml --limit management
-
-# Run against all reachable hosts
-ansible-playbook playbooks/test-connection.yml
-```
-
-**Expected output:**
-```
-PLAY [Test Ansible connectivity with ping] ************************************
-
-TASK [Ping test] ***************************************************************
-ok: [xubuntu-wan]
-
-TASK [Display success message] *************************************************
-ok: [xubuntu-wan] => {
-    "msg": "Successfully connected to xubuntu-wan"
-}
-
-PLAY RECAP *********************************************************************
-xubuntu-wan                : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
-```
-
----
-
-### 21. Initialized Git Repository for Ansible
-
-**What you're doing:** Adding Ansible files to version control
-```bash
-# Navigate to ansible directory
-cd ~/ansible-480
-
-# Initialize git repository
-git init
-
-# Add remote (create repository on GitHub first)
-git remote add origin https://github.com/yourusername/ansible-480.git
-
-# Add files
-git add .
-
-# Commit
-git commit -m "Initial Ansible setup for SYS480
-
-- Created directory structure
-- Added inventory file with hosts
-- Configured ansible.cfg
-- Created test connection playbook
-- Successfully tested ansible ping
-- Added .gitignore for sensitive files"
-
-# Push to GitHub
-git push -u origin main
-```
-
----
 
 ## Deliverables Summary
 
