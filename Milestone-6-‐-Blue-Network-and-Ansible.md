@@ -119,7 +119,7 @@ ansible vyos -m ping -i ./inventories/fw-blue23-vars.txt --user vyos --ask-pass
 
 ---
 
-## Troubleshooting Guide
+## Troubleshooting
 
 **Problem:** New-480Network fails with "switch already exists"
 ```powershell
