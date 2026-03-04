@@ -322,6 +322,6 @@ It may take awhile to change the IP but you should have a new IP now:
 
 <img width="463" height="98" alt="image" src="https://github.com/user-attachments/assets/30f75061-85ec-44dc-923e-2cca883ece36" />
 
-<img width="656" height="435" alt="image" src="https://github.com/user-attachments/assets/dbf7860f-b7ee-4c0b-a2c2-f75b6ad2d6f1" />
-
 And you can successfully SSH
+
+<img width="656" height="435" alt="image" src="https://github.com/user-attachments/assets/dbf7860f-b7ee-4c0b-a2c2-f75b6ad2d6f1" />
