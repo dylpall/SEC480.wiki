@@ -25,7 +25,7 @@ Or you can search for it in Applications
 **In VS Code:**
 
 #### Opened Extensions Panel
-- Clicked **Extensions** icon in left sidebar (or `Ctrl+Shift+X`)
+- Clicked **Extensions** on the left
 - Searched for: "PowerShell"
 
 #### Installed PowerShell Extension
