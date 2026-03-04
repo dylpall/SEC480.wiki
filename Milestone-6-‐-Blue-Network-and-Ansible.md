@@ -2,7 +2,7 @@
 
 ### Network Functions
 
-```powershell
+```
 # Launch PowerShell
 pwsh
 
@@ -22,7 +22,7 @@ New-Network -SwitchName "BLUE23-LAN" -PortGroupName "BLUE23-LAN"
 - Confirmed Blue1 port group exists
 
 **Get IP address of existing VM:**
-```powershell
+```
 # Test with powered-on VM
 Get-480IP -VMName "xubuntu-wan"
 ```
@@ -32,7 +32,7 @@ Get-480IP -VMName "xubuntu-wan"
 ### Cloned vyos Firewall for Blue Network
 
 **From PowerShell:**
-```powershell
+```
 # Ensure module loaded
 Import-Module ./480-utils.psm1 -Force
 
@@ -41,7 +41,7 @@ FullClone -selected_vm $selectedVM -selected_datastore $selectedDatastore
 ```
 
 **Verified creation:**
-```powershell
+```
 # Check VM exists
 Get-VM -Name "blue23-fw"
 ```
@@ -51,7 +51,7 @@ Get-VM -Name "blue23-fw"
 ### Tested VM Management Functions
 
 **From PowerShell:**
-```powershell
+```
 # Reload module
 Import-Module ./480-utils.psm1 -Force
 
@@ -83,7 +83,7 @@ Stop-480VM -VMName "blue1-fw" -Force
 **From xubuntu-wan terminal:**
 
 #### Updated System and Installed Prerequisites
-```bash
+```
 # Update package lists
 sudo apt update
 
@@ -113,7 +113,7 @@ EOF
 ---
 
 ### Test Ansible
-```bash
+```
 ansible vyos -m ping -i ./inventories/fw-blue23-vars.txt --user vyos --ask-pass
 ```
 
@@ -122,7 +122,7 @@ ansible vyos -m ping -i ./inventories/fw-blue23-vars.txt --user vyos --ask-pass
 ## Troubleshooting
 
 **Problem:** New-Network fails with "switch already exists"
-```powershell
+```
 Solution:
 # Check existing switches
 Get-VirtualSwitch
@@ -135,14 +135,14 @@ New-480Network -SwitchName "BlueX"
 ```
 
 **Problem:** Get-IP kept returning null
-```powershell
+```
 Solution:
 # Verify VM is powered on
 Get-VM -Name "vm-name" | Select PowerState
 ```
 
 **Problem:** Set-Network fails
-```powershell
+```
 Solution:
 # Verify network exists
 Get-VirtualPortGroup -Name "Blue1"
