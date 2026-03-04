@@ -121,7 +121,7 @@ ansible vyos -m ping -i ./inventories/fw-blue23-vars.txt --user vyos --ask-pass
 
 ## Troubleshooting
 
-**Problem:** New-480Network fails with "switch already exists"
+**Problem:** New-Network fails with "switch already exists"
 ```powershell
 Solution:
 # Check existing switches
@@ -134,14 +134,14 @@ Get-VirtualSwitch -Name "Blue1" | Remove-VirtualSwitch -Confirm:$false
 New-480Network -SwitchName "BlueX"
 ```
 
-**Problem:** Get-480IP returns null
+**Problem:** Get-IP kept returning null
 ```powershell
 Solution:
 # Verify VM is powered on
 Get-VM -Name "vm-name" | Select PowerState
 ```
 
-**Problem:** Set-480Network fails
+**Problem:** Set-Network fails
 ```powershell
 Solution:
 # Verify network exists
@@ -151,7 +151,7 @@ Get-VirtualPortGroup -Name "Blue1"
 Get-NetworkAdapter -VM "vm-name"
 
 # Use correct adapter number
-Set-480Network -VMName "vm-name" -NetworkName "Blue1" -AdapterNumber 2
+Set-480Network -VMName "vm-name" -NetworkName "Blue23-lan" -AdapterNumber 2
 ```
 
 ---
