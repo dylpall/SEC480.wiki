@@ -311,3 +311,5 @@ Then create a `vyos-config.yml` file that should look like this:
       become: yes
       shell: nohup bash -c "/usr/bin/sleep 10 && /usr/sbin/shutdown -r now" &
 ```
+
+After that is setup you can test the playbook with command: `ansible-playbook -i inventories/fw-blue23-vars.txt --user vyos --ask-pass vyos-config.yml`
