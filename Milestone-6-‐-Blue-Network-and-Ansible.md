@@ -190,3 +190,124 @@ Set-480Network -VMName "vm-name" -NetworkName "Blue23-lan" -AdapterNumber 2
 Create a similar structure to Devin's video [here](https://drive.google.com/file/d/14vVMIAGvewJROaTGh6xgG-c7wBc7-h8F/view?usp=sharing).
 
 <img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/7943ce33-d804-4c5a-89e3-d4f2e472cf26" />
+
+Next, run `show config` on your blue-fw VM. Copy the output and create a `config.boot.j2` file with it. This is going to be your jinja template. I had to change the variables to match the contents of fw-blueX-vars.txt. So `config.boot.j2` will look similar to this:
+```
+interfaces {
+    ethernet eth0 {
+        address {{ wan_ip }}/24
+    }
+    ethernet eth1 {
+        address {{ lan_ip }}/24
+    }
+    loopback lo {
+    }
+}
+nat {
+    source {
+        rule 10 {
+            outbound-interface eth0
+            source {
+                address {{ lan }}
+            }
+            translation {
+                address masquerade
+            }
+        }
+    }
+}
+protocols {
+    static {
+        route 0.0.0.0/0 {
+            next-hop {{ gateway }} {
+            }
+        }
+    }
+}
+service {
+    dns {
+        forwarding {
+            allow-from {{ lan }}/24
+            listen-address {{ lan_ip }}
+            system
+        }
+    }
+    ssh {
+        listen-address 0.0.0.0
+    }
+}
+system {
+    config-management {
+        commit-revisions 100
+    }
+    conntrack {
+        modules {
+            ftp
+            h323
+            nfs
+            pptp
+            sip
+            sqlnet
+            tftp
+        }
+    }
+    console {
+        device ttyS0 {
+            speed 115200
+        }
+    }
+    host-name {{ hostname }}
+    login {
+        user vyos {
+            authentication {
+                encrypted-password {{ password_hash }}
+            }
+        }
+    }
+    name-server {{ nameserver }}
+    ntp {
+        server time1.vyos.net {
+        }
+        server time2.vyos.net {
+        }
+        server time3.vyos.net {
+        }
+    }
+    syslog {
+        global {
+            facility all {
+                level info
+            }
+            facility protocols {
+                level debug
+            }
+        }
+    }
+}
+```
+
+Then create a `vyos-config.yml` file that should look like this:
+```
+- name: vyos network config
+  hosts: vyos
+  vars_prompt:
+
+  - name: password
+    prompt: Enter your new vyos password
+    private: true
+  tasks:
+    - name: Set the password hash fact
+      set_fact:
+        password_hash: "{{ password | password_hash('sha512') }}"
+    - name: load vyos config from template
+      become: yes
+      template:
+        src: /home/dylan/SEC480/ansible/files/vyos/config.boot.j2
+        dest: /config/config.boot
+        mode: "0775"
+        owner: root
+        group: vyattacfg
+    - name: bounce and end
+      become: yes
+      shell: nohup bash -c "/usr/bin/sleep 10 && /usr/sbin/shutdown -r now" &
+```
