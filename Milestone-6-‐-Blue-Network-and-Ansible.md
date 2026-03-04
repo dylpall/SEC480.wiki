@@ -183,3 +183,10 @@ Set-480Network -VMName "vm-name" -NetworkName "Blue23-lan" -AdapterNumber 2
 
 ### Deliverable 5
 <img width="938" height="130" alt="image" src="https://github.com/user-attachments/assets/92a59da8-bfd1-4d13-9a8f-3222a3bb9ef3" />
+
+
+# Milestone 6.4 Vyos Config
+
+Create a similar structure to Devin's video [here](https://drive.google.com/file/d/14vVMIAGvewJROaTGh6xgG-c7wBc7-h8F/view?usp=sharing).
+
+<img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/7943ce33-d804-4c5a-89e3-d4f2e472cf26" />
