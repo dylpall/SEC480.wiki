@@ -1,4 +1,4 @@
-# Create a Rocky 9.1 Base VM
+# 7.1 - Create a Rocky Base VM
 - Download [Rocky Linux 9.1 Minimal ISO](https://dl.rockylinux.org/vault/rocky/9.1/isos/x86_64/).
 <img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/6b6d5d30-aa71-46d9-8a51-f737bd374315" />
 
@@ -18,3 +18,6 @@
 - Run the sysprep script provided in the course material.
 
 
+# 7.2 DHCP on blue fw & static route on 480-fw
+- On 480-fw: `set protocol static route 10.0.5.0/24 next-hop 10.0.17.200`
+<img width="auto" height="auto" alt="image" src="https://github.com/user-attachments/assets/47b40deb-de09-4088-a240-ee0fc1996ea0" />
