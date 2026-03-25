@@ -15,3 +15,5 @@ Welcome to the SEC480 wiki!
 # [Milestone 5 - 480-Utils](https://github.com/dylpall/SEC480/wiki/Milestone-5-%E2%80%90-480-Utils)
 
 # [Milestone 6 - Blue Network & Ansible](https://github.com/dylpall/SEC480/wiki/Milestone-6-%E2%80%90-Blue-Network-and-Ansible)
+
+# [Milestone 7 - Deploying and Provisioning on Blue](https://github.com/dylpall/SEC480/wiki/Milestone-7-%E2%80%90-Deploying-and-Post-Provisioning-of-BlueX-Linux-Servers)
